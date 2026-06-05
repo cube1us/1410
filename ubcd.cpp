@@ -1,6 +1,6 @@
-/* 
- *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
- *  
+/*
+ *  COPYRIGHT 1998, 1999, 2000, 2019, 2024, 2026 Jay R. Jaeger
+ *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, either version 3 of the License, or
@@ -12,9 +12,9 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *  (file COPYING.txt) along with this program.  
+ *  (file COPYING.txt) along with this program.
  *  If not, see <https://www.gnu.org/licenses/>.
-*/
+ */
 
 //
 //	This Unit provides the implementation of bcd characters
@@ -49,7 +49,7 @@ char bcd_ascii[64] = {
 			'\'',	/* 12    84    - at sign @ or quote */
 			':',    /* 13    84 1  - colon */
 			'>',	/* 14    842   - greater than */
-			'û',	/* 15    8421  - radical */
+			'{',	/* 15    8421  - radical (was 0xFB \0373) */
 			'b',    /* 16   A      - substitute blank */
 			'/',	/* 17   A   1  - slash */
 			'S',	/* 18   A  2   - S */
@@ -60,12 +60,12 @@ char bcd_ascii[64] = {
 			'X',	/* 23   A 421  - X */
 			'Y',	/* 24   A8     - Y */
 			'Z',	/* 25   A8  1  - Z */
-			'\174',	/* 26   A8 2   - record mark */
+			'\174',	/* 26   A8 2   - record mark - | */
 			',',	/* 27   A8 21  - comma */
 			'(',	/* 28   A84    - percent % or paren */
-			'^',	/* 29   A84 1  - word separator */
+			'~',	/* 29   A84 1  - word separator (was ^ )*/
 			'\\',	/* 30   A842   - left oblique */
-			'×',    /* 31   A8421  - segment mark */
+			'\"',   /* 31   A8421  - segment mark ( was 0xd7 \0327) */
 			'-',	/* 32  B       - hyphen */
 			'J',	/* 33  B    1  - J */
 			'K',	/* 34  B   2   - K */
@@ -81,7 +81,7 @@ char bcd_ascii[64] = {
 			'*',	/* 44  B 84    - asterisk */
 			']',	/* 45  B 84 1  - right bracket */
 			';',    /* 46  B 842   - semicolon */
-			'\177', /* 47  B 8421  - delta */
+			'_', 	/* 47  B 8421  - delta (was 0x7f /0177) */
 			'+',    /* 48  BA      - ampersand or plus */
 			'A',	/* 49  BA   1  - A */
 			'B',    /* 50  BA  2   - B */
@@ -97,7 +97,7 @@ char bcd_ascii[64] = {
 			')',	/* 60  BA84    - lozenge or paren */
 			'[',	/* 61  BA84 1  - left bracket */
 			'<',	/* 62  BA842   - less than */
-			'Î'		/* 63  BA8421  - group mark */
+			'}'		/* 63  BA8421  - group mark (was 0xCE \0316) */
 };
 
 
@@ -110,19 +110,18 @@ The following substitutions or alternate mappings are made:
 
 		ASCII code	BCD		Notes
 		----------  ---     -----
-		"			N/A		illegal
+		"			N/A		illegal   	(2026:  Segment mark on input)
 		%			(		'H' character set representation
 		&			+		'H' character set representation
 		@			'		'H' character set representation
 		#			=		'H' character set representation
-		_			N/A		illegal
-		^			^		substitute graphic for word-separator
-		`			N/A		illegal
+		_			N/A     Before 2026 GM on input, 2026: Delta on Input
+		^			^		Substitute blank (was sub. for word-separator)
 		a,c-z		A,C-Z	case folded
 		b			b		substitute blank
-		{			N/A		illegal
-		}           N/A     illegal
-        ~			N/A		illegal
+		{			N/A		illegal  	(2026: Tape mark / radical on input)
+		}           N/A     illegal     (2026: Group Mark on input)
+		~			N/A		illegal     (2026: Word Separator on input)
 		|			Ø		substitute for record mark
 
 *****************************************************************************/
@@ -135,7 +134,7 @@ int ascii_bcd[256] = {
 
 	0,				/* 040 space */
 	42,				/* 041 ! */
-	-1,				/* 042 " illegal */
+	31, /*-1,*/	    /* 042 " illegal (2026: Alt Segment Mark on input) */
 	11,				/* 043 # */
 	43,				/* 044 $ */
 	28,				/* 045 % also ( */
@@ -202,8 +201,8 @@ int ascii_bcd[256] = {
 	61,				/* 0133 [ */
 	30,				/* 0134 \ */
 	45,				/* 0135 ] */
-	29,				/* 0136 ^ word separator */
-	-1,				/* 0137 _ illegal */
+	16,	/*29, */ 	/* 0136 Before 2026 ^ word separator, after alt blank */
+	47, /*63, */ 	/* 0137 Before 2026 _ substitute Group Mark, after Delta */
 
 	-1,				/* 0140 ` illegal */
 	49,				/* 0141 a is A */
@@ -235,10 +234,10 @@ int ascii_bcd[256] = {
 	23,				/* 0170 x is X */
 	24,				/* 0171 y is Y */
 	25,				/* 0172 z is Z */
-	-1,				/* 0173 { illegal */
+	15, /*-1,*/		/* 0173 { illegal (2026: alt Tape Mark / radical on input */
 	26,				/* 0174 | substitute record mark */
-	-1,				/* 0175	} illegal */
-	-1,				/* 0176 ~ illegal */
+	63, /*-1,*/		/* 0175	} illegal (2026: alt Group Mark on input */
+	29, /*-1,*/	  	/* 0176 ~ illegal (2026: alt Word Separator on input */
 	47,				/* 0177  delta */
 
 	-1,-1,-1,-1,-1,-1,-1,-1,	/* 0200-0207 illegal */
@@ -311,7 +310,7 @@ int odd_parity_table[256] = {
 	1,0,0,1,0,1,1,0,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0,1,1,0,0,1,0,1,1,0
 };
 
-//	This table translates valide BCD numerics (odd parity, including
+//	This table translates valid BCD numerics (odd parity, including
 //	check bit).  It assumes that any WM bit has already been stripped.
 //	It also assumes that the character has the correct (ODD) parity!
 //	Note that the Two Out of Five code "0" bit is here coded as 16.

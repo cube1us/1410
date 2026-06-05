@@ -225,7 +225,7 @@ void TCardReader::DoInput() {
         }
     }
 
-    //  Convert the character to BCD.  The DoInputColumn routine already
+	//  Convert the character to BCD.  The DoInputColumn routine already
     //  sets IOCHDATACHECK for invalid characters...
 
 	assert(card_input_char >= 0 && card_input_char <= 63);
@@ -392,7 +392,7 @@ int TCardReader::DoInputColumn() {
         readerstatus |= IOCHNOTREADY;
         FI1402 -> SetReaderReady(false);
         Channel -> ExtEndofTransfer = true;
-        return(-1);
+		return(-1);
     }
 
     //  If we have read all of the card, set end of transfer flag
@@ -410,9 +410,10 @@ int TCardReader::DoInputColumn() {
     assert(column > 0 && column <= 80);
 	ch = ReadBuffer -> image[column-1];
 	++column;
-    if(BCD::BCDCheck(ch) < 0) {
-        readerstatus |= IOCHDATACHECK;
-        ready = false;
+	if(BCD::BCDCheck(ch) < 0) {
+		readerstatus |= IOCHDATACHECK;
+		DEBUG("Card Reader Data Check: Column %d, ch: %d",column,ch);
+		ready = false;
         FI1402 -> SetReaderCheck(true);
         FI1402 -> SetReaderValidity(true);
     }
@@ -463,7 +464,7 @@ void TCardReader::CloseFile() {
     while(StackStation != NULL) {
         StackStation -> SelectStacker(Channel -> Hopper[0]);
         StackStation -> Stack();
-        TransportCard(0);
+		TransportCard(0);
     }
 }
 
