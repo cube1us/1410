@@ -318,7 +318,7 @@ void T1410CPU::DoStartClick()
 
             //  See if a refresh of the display is in order
 
-            if(++refresh > 10000) {
+            if(++refresh > 2500) {
                 refresh = 0;
                 TBusyDevice::BusyPass();
                 CPU -> Display();
