@@ -34,8 +34,10 @@ __published:	// IDE-managed Components
 	TMenuItem *Dump1;
 	TOpenDialog *LoadCoreDialog;
 	TSaveDialog *DumpCoreDialog;
+	TMenuItem *ClearCore1;
 	void __fastcall Load1Click(TObject *Sender);
 	void __fastcall Dump1Click(TObject *Sender);
+	void __fastcall ClearCore1Click(TObject *Sender);
 private:	// User declarations
 public:		// User declarations
 	__fastcall TFI14101(TComponent* Owner);

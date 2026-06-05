@@ -53,3 +53,10 @@ void __fastcall TFI14101::Dump1Click(TObject *Sender)
     }
 }
 //---------------------------------------------------------------------------
+
+void __fastcall TFI14101::ClearCore1Click(TObject *Sender)
+{
+	CPU -> ClearCore();
+}
+//---------------------------------------------------------------------------
+

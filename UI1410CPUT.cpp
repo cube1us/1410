@@ -21,6 +21,7 @@
 
 //---------------------------------------------------------------------------
 #include <vcl.h>
+#include <io.h>
 #pragma hdrstop
 
 #include <assert.h>
@@ -919,7 +920,7 @@ BCD TAssemblyChannel::Get()
 //	Method to reset the assembly channel
 
 void TAssemblyChannel::Reset() {
-    	value = BITC;
+		value = BITC;
         valid = true;
         AsmChannelWMSelect = AsmChannelWMNone;
         AsmChannelZonesSelect = AsmChannelZonesNone;
@@ -1274,14 +1275,14 @@ T1410CPU::T1410CPU()
 
     //	Some latches are set after power on...
 
-    CompareBLTA -> Set();
+	CompareBLTA -> Set();
     I_AR -> Set(1);
     AdderResult = 0;
 
-    //	Initialize core-load
+	//	Initialize core-load
 
-    for(i=0; i < STORAGE; ++i) {
-        core[i] = BITC;
+	for(i=0; i < STORAGE; ++i) {
+		core[i] = BITC;
     }
 
     for(i=0; i < strlen(core_load_chars); ++i) {
@@ -1366,7 +1367,7 @@ void T1410CPU::Cycle()
         	AChannel -> Select(AChannel -> A_Channel_A));
         break;
 
-    case CYCLE_X:
+	case CYCLE_X:
     	//	This one is tricky, because it depends on opcode type.
         //	So this is handled in the indexing routines
 
@@ -1515,7 +1516,7 @@ long T1410CPU::STARMod(int mod)
     if(temp >= STORAGE) {
         temp = 0;
         StorageWrapLatch = true;
-    }
+	}
     else if(temp < 0) {
         temp = 99999;
         StorageWrapLatch = true;
@@ -1546,6 +1547,17 @@ bool T1410CPU::StorageWrapCheck(int mod) {
     return(StorageWrapLatch = false);
 }
 
+//  Method to clear core
+
+void T1410CPU::ClearCore()
+{
+	long loc;
+
+	for(loc = 0; loc < STORAGE; ++loc) {
+		core[loc].Set(BITC);
+	}
+}
+
 //	Method to load core from a file
 
 void T1410CPU::LoadCore(String filename)
@@ -1554,7 +1566,9 @@ void T1410CPU::LoadCore(String filename)
 	TFileStream *fd;
 	long coresize,loc;
 	char file_coresize[6];
-	short int file_core[STORAGE];
+	short int file_core_short[STORAGE];
+    int file_core_int[STORAGE];
+	long fileSize, wordSize;
 
 	//	First open the file.
 
@@ -1591,36 +1605,62 @@ void T1410CPU::LoadCore(String filename)
 		// fclose(fd);
 		delete fd;
 		fd = NULL;
-        return;
-    }
+		return;
+	}
 
-    if(coresize > STORAGE) {
-		Application -> MessageBox(L"Dump contained core size greater than simlator's.",
+	//  It turns out that the older version of this simulator wrote out
+	//  4 bytes per 1410 location, but now we only write two. Handle either
+	//  case.
+
+	fileSize = fd -> Size - 5;
+	wordSize = fileSize / coresize;
+	if(wordSize != 2 and wordSize != 4) {
+		Application -> MessageBox(L"WARNING: Calculated word size is neither "
+			L"2 nor 4.",
+			L"Unexpected Word Size in File",MB_OK);
+	}
+
+
+	if(coresize > STORAGE) {
+		Application -> MessageBox(L"Warning: Dump contained core size greater "
+			L"than simlator's.",
 			L"Large Core Size in File",MB_OK);
+		// fclose(fd);
+		// delete fd;
+		// fd = NULL;
+		// return;
+		coresize = STORAGE;
+	}
+
+	//	Read in the data from the dump file.
+
+	if(wordSize == 2 && fd -> Read(&file_core_short,coresize*wordSize) !=
+		coresize*wordSize) {
+		Application -> MessageBox(L"Error loading core data from file",
+			L"Error Loading Core",MB_OK);
 		// fclose(fd);
 		delete fd;
 		fd = NULL;
 		return;
 	}
 
-	//	Read in the data from the dump file.
-
-	if(fd -> Read(&file_core,coresize*sizeof(short int)) !=
+	if(wordSize == 4 && fd -> Read(&file_core_int,coresize*wordSize) !=
 		/* fread(&file_core,sizeof(int),coresize,fd) */
-			coresize*sizeof(short int)) {
+			coresize*wordSize) {
 		Application -> MessageBox(L"Error loading core data from file",
 			L"Error Loading Core",MB_OK);
 		// fclose(fd);
 		delete fd;
 		fd = NULL;
-        return;
-    }
+		return;
+	}
 
-    //	Finally, copy the data to core.
+	//	Finally, copy the data to core.
 
-    for(loc=0; loc < coresize; ++loc) {
-    	core[loc].Set(file_core[loc]);
-    }
+	for(loc=0; loc < coresize; ++loc) {
+		core[loc].Set(wordSize == 2 ? (int)file_core_short[loc] :
+			(int)file_core_int[loc]);
+	}
 
 	// fclose(fd);
 	delete fd;
@@ -1823,7 +1863,7 @@ BCD T1410CPU::Adder(BCD A,int Complement_A,BCD B,int Complement_B)
     //	Add the Quinary parts together according to the matrix
 
     qmatrix = &adder_matrix[quinary_a][quinary_b];
-    AdderQuinaryResult = qmatrix -> quinary;
+	AdderQuinaryResult = qmatrix -> quinary;
 
     //	Set the carry out state...
 
