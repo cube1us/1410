@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -510,7 +510,7 @@ void TFI1415IO::DoMatrix()
         }
         break;
 
-    case 32:
+	case 32:
     	if(CPU -> DisplayModeLatch) {
         	SendBCDTo1415(CPU -> B_Reg -> Get());
 	        WMCtrlLatch = CPU -> B_Reg -> Get().TestWM();
@@ -538,7 +538,7 @@ void TFI1415IO::DoMatrix()
                 SetState(CONSOLE_IDLE);
             }
         }
-        else if(CPU -> Channel[CHANNEL1] -> ChWrite -> State() &&
+		else if(CPU -> Channel[CHANNEL1] -> ChWrite -> State() &&
                 CPU -> Channel[CHANNEL1] -> GetDeviceNumber() == CONSOLE_IO_DEVICE) {
             bcd_char = CPU -> Channel[CHANNEL1] -> ChR2 -> Get();
             savestate = state;
@@ -566,7 +566,7 @@ void TFI1415IO::DoMatrix()
     	    }
         	DisplayWMCtrlLatch = WMCtrlLatch;
         }
-        else if(state == CONSOLE_ALTER) {
+		else if(state == CONSOLE_ALTER) {
         	CPU -> SetScan(SCAN_2);
             CPU -> CycleRing -> Set(CYCLE_D);
             *(CPU -> STAR) = *(CPU -> D_AR);
@@ -594,9 +594,9 @@ void TFI1415IO::DoMatrix()
         break;
 
 	//	Positions 37 thru 42 are to accept an address for address set.
-    //	For 41, do the last digit, then fall thru to processing for 42.
+	//	For 41, do the last digit, then fall thru to processing for 42.
 
-    case 37:
+	case 37:
     case 38:
     case 39:
     case 40:
@@ -622,9 +622,9 @@ void TFI1415IO::DoMatrix()
         }
         else {
 	        ResetMatrix();
-    	    SetState(CONSOLE_IDLE);
+			SetState(CONSOLE_IDLE);
         }
-        break;
+		break;
 
     default:
     	break;
@@ -639,9 +639,28 @@ void TFI1415IO::StopPrintOut(char c)
 {
 	SetState(CONSOLE_DISPLAY);
 	NextLine();
-    SetMatrix(35);
-    SendBCDTo1415(BCD::BCDConvert(c));
-    StepMatrix();
+	SetMatrix(35);
+	if(CPU -> AChannelCheck -> State() ||
+		CPU ->BChannelCheck -> State() ||
+		CPU ->AssemblyChannelCheck -> State() ||
+		CPU ->AddressChannelCheck -> State() ||
+		CPU ->AddressExitCheck -> State() ||
+		CPU ->ARegisterSetCheck -> State() ||
+		CPU ->BRegisterSetCheck -> State() ||
+		CPU ->OpRegisterSetCheck -> State() ||
+		CPU ->OpModifierSetCheck -> State() ||
+		CPU ->ACharacterSelectCheck -> State() ||
+		CPU ->BCharacterSelectCheck -> State() ||
+		CPU ->IOInterlockCheck -> State() ||
+		CPU ->AddressCheck -> State() ||
+		CPU ->RBCInterlockCheck -> State() ||
+		CPU ->InstructionCheck -> State()) {
+			SendBCDTo1415(BCD::BCDConvert('E'));
+		}
+	else {
+		SendBCDTo1415(BCD::BCDConvert(c));
+	}
+	StepMatrix();
     DoMatrix();
     SetMatrix(1);
     while(GetMatrixX() < 5) {
