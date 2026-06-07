@@ -36,6 +36,7 @@
 #pragma resource "*.dfm"
 
 TFI1402 *FI1402;
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
 
 //---------------------------------------------------------------------------
 __fastcall TFI1402::TFI1402(TComponent* Owner)
@@ -62,19 +63,22 @@ void TFI1402::ResetEOF() {
 //  Method to set or reset the Reader Check light
 
 void TFI1402::SetReaderCheck(bool flag) {
-    LightReaderCheck -> Enabled = flag;
+	// LightReaderCheck -> Enabled = flag;
+	LightReaderCheck -> Font -> Color = flag ? clRed : lampBGColor;
 }
 
 //  Method to set or reset the Reader Validity Ligh
 
 void TFI1402::SetReaderValidity(bool flag) {
-    LightReaderValidity -> Enabled = flag;
+	// LightReaderValidity -> Enabled = flag;
+	LightReaderValidity -> Font -> Color = flag ? clRed : lampBGColor;
 }
 
 //  Method to set or reset the Reader Ready Light
 
 void TFI1402::SetReaderReady(bool flag) {
-    LightReaderReady -> Enabled = flag;
+	// LightReaderReady -> Enabled = flag;
+	LightReaderReady -> Font -> Color = flag ? clGreen : lampBGColor;
     ReaderStart -> Enabled = !flag;
     ReaderStop -> Enabled = flag;
 }
@@ -82,15 +86,18 @@ void TFI1402::SetReaderReady(bool flag) {
 //  And another to set or reset the Punch Ready light
 
 void TFI1402::SetPunchReady(bool flag) {
-    LightPunchReady -> Enabled = flag;
-    PunchStart -> Enabled = !flag;
+	// LightPunchReady -> Enabled = flag;
+	LightPunchReady -> Font -> Color = flag ? clGreen : lampBGColor;
+	PunchStart -> Enabled = !flag;
     PunchStop -> Enabled = flag;
 }
 
 void __fastcall TFI1402::ReaderStartClick(TObject *Sender)
 {
-    if(LightReaderStop -> Enabled) {
-        return;
+	// if(LightReaderStop -> Enabled) {
+    //  The following would appear to always be true?
+    if(LightReaderStop -> Font -> Color != lampBGColor) {
+		return;
     }
     if(ReaderIODevice -> DoStart()) {
         SetReaderReady(true);
@@ -115,8 +122,9 @@ void __fastcall TFI1402::EOFButtonClick(TObject *Sender)
 
 void __fastcall TFI1402::LoadReaderHopperClick(TObject *Sender)
 {
-    if(LightReaderReady -> Enabled) {
-        return;
+	// if(LightReaderReady -> Enabled) {
+	if(LightReaderReady -> Font -> Color == clGreen) {
+		return;
     }
     ReaderIODevice -> CloseFile();
     if(FileOpenDialog -> Execute() &&
@@ -167,11 +175,13 @@ void __fastcall TFI1402::HopperLoadButtonClick(TObject *Sender)
 
 void __fastcall TFI1402::PunchStartClick(TObject *Sender)
 {
-    if(LightPunchReady -> Enabled == true) {
-        return;
-    }
-    if(PunchIODevice -> DoStart()) {
-        LightPunchReady -> Enabled = true;
+	// if(LightPunchReady -> Enabled == true) {
+	if(LightPunchReady -> Font -> Color == clGreen) {
+		return;
+	}
+	if(PunchIODevice -> DoStart()) {
+		// LightPunchReady -> Enabled = true;
+		LightPunchReady -> Font -> Color = clGreen;
         PunchStart -> Enabled = false;
         PunchStop -> Enabled = true;
     }
@@ -180,11 +190,13 @@ void __fastcall TFI1402::PunchStartClick(TObject *Sender)
 
 void __fastcall TFI1402::PunchStopClick(TObject *Sender)
 {
-	if(!LightPunchReady -> Enabled) {
+	// if(!LightPunchReady -> Enabled) {
+	if(LightPunchReady -> Font -> Color != clGreen) {
         return;
     }
     if(PunchIODevice -> DoStop()) {
-        LightPunchReady -> Enabled = false;
+		// LightPunchReady -> Enabled = false;
+        LightPunchReady -> Font -> Color = lampBGColor;
         PunchStart -> Enabled = true;
         PunchStop -> Enabled = false;
     }

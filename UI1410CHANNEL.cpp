@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -40,6 +40,8 @@
 #include "UI1415IO.h"
 #include "UI1415CE.h"
 
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //	Constructor.  Initializes state
 
 T1410Channel::T1410Channel(
@@ -57,9 +59,9 @@ T1410Channel::T1410Channel(
         TLabel *LampWLRecord,
         TLabel *LampNoTransfer ) {
 
-    int i;
+	int i;
 
-    ChStatus = 0;
+	ChStatus = 0;
     TapeDensity = DENSITY_200_556;
     R1Status = R2Status = false;
 
@@ -188,22 +190,39 @@ void T1410Channel::Display() {
 
 	int i;
 
+	/*
 	ChStatusDisplay[IOLAMPNOTREADY] -> Enabled =
-    	((ChStatus & IOCHNOTREADY) != 0);
+		((ChStatus & IOCHNOTREADY) != 0);
 	ChStatusDisplay[IOLAMPBUSY] -> Enabled =
-    	((ChStatus & IOCHBUSY) != 0);
-    ChStatusDisplay[IOLAMPDATACHECK] -> Enabled =
-    	((ChStatus & IOCHDATACHECK) != 0);
-    ChStatusDisplay[IOLAMPCONDITION] -> Enabled =
-    	((ChStatus & IOCHCONDITION) != 0);
-    ChStatusDisplay[IOLAMPWLRECORD] -> Enabled =
-    	((ChStatus & IOCHWLRECORD) != 0);
-    ChStatusDisplay[IOLAMPNOTRANSFER] -> Enabled =
-    	((ChStatus & IOCHNOTRANSFER) != 0);
+		((ChStatus & IOCHBUSY) != 0);
+	ChStatusDisplay[IOLAMPDATACHECK] -> Enabled =
+		((ChStatus & IOCHDATACHECK) != 0);
+	ChStatusDisplay[IOLAMPCONDITION] -> Enabled =
+		((ChStatus & IOCHCONDITION) != 0);
+	ChStatusDisplay[IOLAMPWLRECORD] -> Enabled =
+		((ChStatus & IOCHWLRECORD) != 0);
+	ChStatusDisplay[IOLAMPNOTRANSFER] -> Enabled =
+		((ChStatus & IOCHNOTRANSFER) != 0);
+	*/
 
-    for(i=0; i <= 5; ++i) {
-    	ChStatusDisplay[i] -> Repaint();
-    }
+	ChStatusDisplay[IOLAMPNOTREADY] -> Font -> Color =
+		((ChStatus & IOCHNOTREADY) != 0) ? clWhite : lampBGColor;
+	ChStatusDisplay[IOLAMPBUSY] -> Font -> Color =
+		((ChStatus & IOCHBUSY) != 0) ? clWhite : lampBGColor;
+	ChStatusDisplay[IOLAMPDATACHECK] -> Font -> Color =
+		((ChStatus & IOCHDATACHECK) != 0) ? clWhite : lampBGColor;
+	ChStatusDisplay[IOLAMPCONDITION] -> Font -> Color =
+		((ChStatus & IOCHCONDITION) != 0) ? clWhite : lampBGColor;
+	ChStatusDisplay[IOLAMPWLRECORD] -> Font -> Color =
+		((ChStatus & IOCHWLRECORD) != 0) ? clWhite : lampBGColor;
+	ChStatusDisplay[IOLAMPNOTRANSFER] -> Font -> Color =
+		((ChStatus & IOCHNOTRANSFER) != 0) ? clWhite : lampBGColor;
+
+
+	for(i=0; i <= 5; ++i) {
+		ChStatusDisplay[i] -> Repaint();
+	}
+
 
 	//	Although in most instances the following would be redundant,
     //	because these objects are also on the CPU display list, we include

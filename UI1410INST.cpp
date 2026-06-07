@@ -123,6 +123,8 @@ int IndexRegisterLookup[16] = {
 	0,29,34,39,44,49,54,59,64,69,74,79,84,89,94,99
 };
 
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //	START BUTTON pressed - moved from UI1410PWR to here
 
 void T1410CPU::DoStartClick()
@@ -162,7 +164,7 @@ void T1410CPU::DoStartClick()
         // etc.
 
         StopLatch = StopKeyLatch = false;
-        F1415L -> Light_Stop -> Enabled = false;
+		F1415L -> Light_Stop -> Font -> Color = lampBGColor;
 
         //	These are debugging statements.  I've had a lot of problems
         //	using ptr = ptr instead of *ptr = *ptr
@@ -209,50 +211,50 @@ void T1410CPU::DoStartClick()
     	    if(IRingControl) {
                 if(StopKeyLatch || StopLatch) {
                     StopLatch = true;
-                    StopKeyLatch = false;
-                    F1415L -> Light_Stop -> Enabled = true;
-                	FI1415IO -> StopPrintOut('S');
-                    return;
-                }
-        		InstructionDecodeStart();
-            	if(CycleControl != CYCLE_OFF ||
-                   (LastInstructionReadout && Mode == MODE_IE)) {
-                    F1415L -> Light_Stop -> Enabled = true;
-                	FI1415IO -> StopPrintOut('C');
-            		break;
-	            }
-    	    }
+					StopKeyLatch = false;
+					F1415L -> Light_Stop -> Font -> Color = clRed;
+					FI1415IO -> StopPrintOut('S');
+					return;
+				}
+				InstructionDecodeStart();
+				if(CycleControl != CYCLE_OFF ||
+				   (LastInstructionReadout && Mode == MODE_IE)) {
+					F1415L -> Light_Stop -> Font -> Color = clRed;
+					FI1415IO -> StopPrintOut('C');
+					break;
+				}
+			}
 
-            //	I Cycle
+			//	I Cycle
 
-        	else if(!LastInstructionReadout &&
-            	     CycleRing -> State() == CYCLE_I) {
-            	InstructionDecode();
-                if(StopLatch) {
-                    F1415L -> Light_Stop -> Enabled = true;
-                	FI1415IO -> StopPrintOut('S');
-                	return;
-                }
-                if(CycleControl != CYCLE_OFF ||
-                	(LastInstructionReadout && Mode == MODE_IE)) {
-                    F1415L -> Light_Stop -> Enabled = true;
-                	FI1415IO -> StopPrintOut('C');
-                    break;
-                }
-            }
+			else if(!LastInstructionReadout &&
+					 CycleRing -> State() == CYCLE_I) {
+				InstructionDecode();
+				if(StopLatch) {
+					F1415L -> Light_Stop -> Font -> Color = clRed;
+					FI1415IO -> StopPrintOut('S');
+					return;
+				}
+				if(CycleControl != CYCLE_OFF ||
+					(LastInstructionReadout && Mode == MODE_IE)) {
+					F1415L -> Light_Stop -> Font -> Color = clRed;
+					FI1415IO -> StopPrintOut('C');
+					break;
+				}
+			}
 
-            //	X (index) Cycle
+			//	X (index) Cycle
 
-            else if(!LastInstructionReadout &&
+			else if(!LastInstructionReadout &&
             		 CycleRing -> State() == CYCLE_X) {
             	InstructionIndex();
                 if(StopLatch) {
-                    F1415L -> Light_Stop -> Enabled = true;
-                	FI1415IO -> StopPrintOut('S');
-                    return;
-                }
-                if(CycleControl != CYCLE_OFF) {
-                    F1415L -> Light_Stop -> Enabled = true;
+					F1415L -> Light_Stop -> Font -> Color = clRed;
+					FI1415IO -> StopPrintOut('S');
+					return;
+				}
+				if(CycleControl != CYCLE_OFF) {
+                    F1415L -> Light_Stop -> Font -> Color = clRed;
                 	FI1415IO -> StopPrintOut('C');
                     break;
                 }
@@ -284,7 +286,7 @@ void T1410CPU::DoStartClick()
                 LastInstructionReadout = false;
 
                 if(StopLatch) {
-                    F1415L -> Light_Stop -> Enabled = true;
+					F1415L -> Light_Stop -> Font -> Color = clRed;
                 	FI1415IO -> StopPrintOut('S');
                     return;
                 }
@@ -295,7 +297,7 @@ void T1410CPU::DoStartClick()
 
             	if(CycleControl != CYCLE_OFF ||
                     (IRingControl && Mode == MODE_IE)) {
-                    F1415L -> Light_Stop -> Enabled = true;
+					F1415L -> Light_Stop -> Font -> Color = clRed;
                 	FI1415IO -> StopPrintOut('C');
             		break;
             	}

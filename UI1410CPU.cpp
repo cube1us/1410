@@ -35,6 +35,7 @@
 #include "UI1410CPU.h"
 #include "UI1415IO.h"
 #include "UI1415CE.h"
+#include "UI1415L.h"
 //---------------------------------------------------------------------------
 
 
@@ -273,7 +274,11 @@ void Init1410()
 
 	//	Redisplay (in case a test changed indicators)
 
-    CPU -> Display();
+	CPU -> Display();
+
+	//  Display something in the Address Channel Display as a test...
+
+	// F1415L -> DisplayAddrChannel(TWOOF5(9),false);
 
     //	Set breakpoint to examine values here
 

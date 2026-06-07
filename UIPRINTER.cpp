@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -40,6 +40,8 @@
 
 //  Printer Adapter Unit Implementation.  Follows I/O Device Interface.
 
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //  Constructor.  Creates a printer!  (NOTE:  RIGHT NOW, CAN ONLY BE 1 !!)
 
 T1403Printer::T1403Printer(int devicenum, T1410Channel *Channel) :
@@ -71,14 +73,16 @@ void T1403Printer::Start() {
 		return;
 	}
 	Ready = true;
-	FI1403 -> LightPrintReady -> Enabled = true;
+	// FI1403 -> LightPrintReady -> Enabled = true;
+	FI1403 -> LightPrintReady -> Font -> Color = clGreen;
 }
 
 //  Stop.  Called when Stop button on printer user interface is pressed.
 
 void T1403Printer::Stop() {
 	Ready = false;
-	FI1403 -> LightPrintReady -> Enabled = false;
+	// FI1403 -> LightPrintReady -> Enabled = false;
+	FI1403 -> LightPrintReady -> Font -> Color = lampBGColor;
 }
 
 //  CheckReset: You guessed it: Called when the Check Reset button on the
@@ -125,7 +129,8 @@ bool T1403Printer::CarriageSpace() {
 void T1403Printer::CarriageStop() {
 	Stop();
 	CarriageCheck = true;
-	FI1403 -> LightFormsCheck -> Enabled = true;
+	// FI1403 -> LightFormsCheck -> Enabled = true;
+	FI1403 -> LightFormsCheck -> Font -> Color = clRed;
 }
 
 //  Method to assign a name to the capture file

@@ -24,6 +24,7 @@
 
 #include "ubcd.h"
 #include "UI1415L.h"
+#include "UI1410DEBUG.h"
 //---------------------------------------------------------------------------
 #pragma resource "*.dfm"
 TF1415L *F1415L;
@@ -40,34 +41,55 @@ __fastcall TF1415L::TF1415L(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
+/*
+	Display the address channel.  Currently only done on an error
+	though this method could be used all the time it would slow
+	things down...
+*/
+
 void TF1415L::DisplayAddrChannel(TWOOF5 a,bool err)
 {
 	int i;
-    bool b;
+	int b;
 
-	Light_CE_Addr_ER -> Enabled = err;
+	const TColor lampBGColor = (TColor) 0x606060;
+
+	DEBUG("Entered DisplayAddrChannel a is %x",a.get());
+
+	// Light_CE_Addr_ER -> Enabled = err;
+	Light_CE_Addr_ER -> Font -> Color = (err ? clRed : lampBGColor);
+
+	/*
 	if(err) {
-    	return;
-    }
+		return;
+	}
+	*/
 
-    for(i=1; i < 32; i >>= 2) {
-		b = a.ToInt() & i;
+	for(i=1; i < 32; i <<= 1) {
+		b = a.get() & i;
+        DEBUG("DisplayAddrChannel b is %d",b);
         switch(i) {
         case 1:
-        	Light_CE_Addr_1 -> Enabled = b;
-            break;
-        case 2:
-        	Light_CE_Addr_2 -> Enabled = b;
-            break;
-        case 4:
-        	Light_CE_Addr_4 -> Enabled = b;
-        	break;
-        case 8:
-        	Light_CE_Addr_8 -> Enabled = b;
-            break;
-        case 16:
-        	Light_CE_Addr_0 -> Enabled = b;
-        	break;
+			// Light_CE_Addr_1 -> Enabled = b;
+			Light_CE_Addr_1 -> Font -> Color = (b ? clWhite : lampBGColor);
+			break;
+		case 2:
+			// Light_CE_Addr_2 -> Enabled = b;
+			Light_CE_Addr_2 -> Font -> Color = (b ? clWhite : lampBGColor);
+			break;
+		case 4:
+			// Light_CE_Addr_4 -> Enabled = b;
+			Light_CE_Addr_4 -> Font -> Color = (b ? clWhite : lampBGColor);
+			break;
+		case 8:
+			// Light_CE_Addr_8 -> Enabled = b;
+			Light_CE_Addr_8 -> Font -> Color = (b ? clWhite : lampBGColor);
+			break;
+		case 16:
+			// Light_CE_Addr_0 -> Enabled = b;
+			Light_CE_Addr_0 -> Font -> Color = (b ? clWhite : lampBGColor);
+			break;
         }
     }
 }
+

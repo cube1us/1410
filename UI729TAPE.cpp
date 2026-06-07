@@ -37,6 +37,9 @@
 #pragma resource "*.dfm"
 
 TFI729 *FI729;
+
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //---------------------------------------------------------------------------
 __fastcall TFI729::TFI729(TComponent* Owner)
     : TForm(Owner)
@@ -149,11 +152,17 @@ void TFI729::Display()
 		}
 	}
 
-	Ready -> Enabled = TapeUnit -> IsReady();
-	Select -> Enabled = TapeUnit -> Selected();
-	FileProtect -> Enabled = TapeUnit -> IsFileProtected();
-	TapeIndicate -> Enabled = TapeUnit -> TapeIndicate();
-	HighDensity -> Enabled = TapeUnit -> HighDensity();
+	// Ready -> Enabled = TapeUnit -> IsReady();
+	// Select -> Enabled = TapeUnit -> Selected();
+	// FileProtect -> Enabled = TapeUnit -> IsFileProtected();
+	// TapeIndicate -> Enabled = TapeUnit -> TapeIndicate();
+	// HighDensity -> Enabled = TapeUnit -> HighDensity();
+	Ready -> Font -> Color = (TapeUnit -> IsReady() ? clWhite : lampBGColor);
+	Select -> Font -> Color = (TapeUnit -> Selected() ? clWhite : lampBGColor);
+	FileProtect -> Font -> Color =
+		(TapeUnit -> IsFileProtected() ? clWhite : lampBGColor);
+	HighDensity -> Font -> Color =
+		(TapeUnit -> HighDensity() ? clWhite : lampBGColor);
 	Filename -> SetTextBuf(TapeUnit -> GetFileName().w_str());
 
 	swprintf(record_number_string,

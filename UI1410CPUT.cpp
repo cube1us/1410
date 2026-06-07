@@ -73,6 +73,8 @@ TInstructionExecuteRoutine InstructionExecuteRoutine[64];
 char const *core_load_chars = "AL%B000012$N..";
 char core_load_wm[] = { 0,1,0,0,0,0,0,0,0,0,0,1,1,1 };
 
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //	Tables which pre-multiply integers by decimal numbers, for efficiency.
 
 long ten_thousands[] = {
@@ -186,8 +188,9 @@ TDisplayObject::TDisplayObject()
 TDisplayLatch::TDisplayLatch(TLabel *l)
 {
 	state = false;
-    doprogramreset = true;
-    lamp = l;
+	doprogramreset = true;
+	lamp = l;
+	onColor = clWhite;
 }
 
 //	The second constructor does the same thing, but is passed a variable
@@ -197,9 +200,32 @@ TDisplayLatch::TDisplayLatch(TLabel *l)
 TDisplayLatch::TDisplayLatch(TLabel *l, bool progreset)
 {
 	state = false;
-    doprogramreset = progreset;
-    lamp = l;
+	doprogramreset = progreset;
+	lamp = l;
+    onColor = clWhite;
 }
+
+//  Constructor to allow a specified color to use when the lamp is on.
+
+TDisplayLatch::TDisplayLatch(TLabel *l, TColor onColor)
+{
+	state = false;
+	doprogramreset = true;
+	lamp = l;
+	this -> onColor = onColor;
+}
+
+//  Constructor to inhibit program reset and use a specified color
+//	when the lamp is on.
+
+TDisplayLatch::TDisplayLatch(TLabel *l, bool progreset, TColor onColor)
+{
+	state = false;
+	doprogramreset = progreset;
+	lamp = l;
+	this -> onColor = onColor;
+}
+
 
 //	All Displayable Latches are reset on a COMPUTER RESET
 
@@ -229,6 +255,14 @@ void TDisplayLatch::SetStop(char const *msg) {
         }
 }
 
+//  Method to set the latch and its associated lamp.
+
+void TDisplayLatch::Set(bool b) {
+	 state = b;
+	 lamp -> Font -> Color = b ? onColor : lampBGColor;
+	 lamp->Repaint();
+}
+
 //	When the Display routine is called, it sets or resets the lamp,
 //	depending on the current state.
 
@@ -236,9 +270,13 @@ void TDisplayLatch::SetStop(char const *msg) {
 
 void TDisplayLatch::Display()
 {
-    if(lamp -> Enabled != state) {
-        lamp -> Enabled = state;
-        lamp -> Repaint();
+	TColor oldColor;
+
+	oldColor = lamp -> Font -> Color;
+
+	lamp -> Font -> Color = (state ? onColor : lampBGColor);
+	if(lamp -> Font -> Color != oldColor) {
+		lamp -> Repaint();
     }
 }
 
@@ -247,7 +285,8 @@ void TDisplayLatch::Display()
 
 void TDisplayLatch::LampTest(bool b)
 {
-	lamp -> Enabled = (b ? true : state);
+	// lamp -> Enabled = (b ? true : state);
+	lamp -> Font -> Color = (b ? onColor : lampBGColor);
     lamp -> Repaint();
 }
 
@@ -267,12 +306,12 @@ TRingCounter::TRingCounter(char n)
 	state = 0;
 	max = n;
     lastlamp = 0;
-    lastlampCE = 0;
+	lastlampCE = 0;
     lampsCE = 0;
 
     lamps = new TLabel*[n];
     for(i=0; i < n; ++i) {
-    	lamps[i] = 0;
+		lamps[i] = 0;
     }
 }
 
@@ -311,28 +350,32 @@ void TRingCounter::Display()
     }
 
 	if(lastlamp) {
-    	lastlamp -> Enabled = false;
-        lastlamp -> Repaint();
-    }
-    if(lamps[state] == 0) {
-    	lastlamp = 0;
-    	return;
-    }
-    lamps[state] -> Enabled = true;
+		// lastlamp -> Enabled = true;  // TODO: Set in definition dfm
+		lastlamp -> Font -> Color = lampBGColor;
+		lastlamp -> Repaint();
+	}
+	if(lamps[state] == 0) {
+		lastlamp = 0;
+		return;
+	}
+	// lamps[state] -> Enabled = true;
+    lamps[state] -> Font -> Color = clWhite;
     lamps[state] -> Repaint();
-    lastlamp = lamps[state];
+	lastlamp = lamps[state];
 
-    if(lampsCE != 0) {
-    	if(lastlampCE) {
-        	lastlampCE -> Enabled = false;
-            lastlampCE -> Repaint();
-        }
-        if(lampsCE[state] == 0) {
-        	lastlampCE = 0;
-            return;
-        }
-        lampsCE[state] -> Enabled = true;
-        lampsCE[state] -> Repaint();
+	if(lampsCE != 0) {
+		if(lastlampCE) {
+			// lastlampCE -> Enabled = false;
+			lastlampCE -> Font -> Color = lampBGColor;
+			lastlampCE -> Repaint();
+		}
+		if(lampsCE[state] == 0) {
+			lastlampCE = 0;
+			return;
+		}
+		// lampsCE[state] -> Enabled = true;
+		lampsCE[state] -> Font -> Color = clWhite;
+		lampsCE[state] -> Repaint();
         lastlampCE = lampsCE[state];
     }
 }
@@ -346,11 +389,12 @@ void TRingCounter::LampTest(bool b)
 
    	for(i = 0; i < max; ++i) {
     	if(lamps[i] != 0) {
-	       	lamps[i] -> Enabled = b;
-    	    lamps[i] -> Repaint();
-        }
-        if(lampsCE != 0 && lampsCE[i] != 0) {
-        	lampsCE[i] -> Enabled = b;
+			// lamps[i] -> Enabled = b;
+            lamps[i] -> Font -> Color = (b ? clWhite : lampBGColor);
+			lamps[i] -> Repaint();
+		}
+		if(lampsCE != 0 && lampsCE[i] != 0) {
+			// lampsCE[i] -> Enabled = b;
             lampsCE[i] -> Repaint();
         }
     }
@@ -396,15 +440,19 @@ void TRegister::Display()
 
     for(i=0; i < 8; ++i) {
     	if(lamps != 0 && lamps[i] != 0) {
-        	lamps[i] -> Enabled = ((value.ToInt() & bitmask) != 0);
-            lamps[i] -> Repaint();
+			// lamps[i] -> Enabled = ((value.ToInt() & bitmask) != 0);
+			lamps[i] -> Font -> Color =
+			   ((value.ToInt() & bitmask) != 0 ? clWhite : lampBGColor);
+			lamps[i] -> Repaint();
         }
         bitmask <<= 1;
     }
 
     if(lampER != 0) {
-    	lampER -> Enabled = (!value.CheckParity());
-        lampER -> Repaint();
+		// lampER -> Enabled = (!value.CheckParity());
+		lampER -> Font -> Color =
+			(!value.CheckParity()) ? clRed : lampBGColor;
+		lampER -> Repaint();
     }
 }
 
@@ -415,12 +463,14 @@ void TRegister::LampTest(bool b)
 	if(b) {
     	for(i=0; i < 8; ++i) {
         	if(lamps != 0 && lamps[i] != 0) {
-            	lamps[i] -> Enabled = true;
-                lamps[i] -> Repaint();
-            }
-        }
-        if(lampER != 0) {
-        	lampER -> Enabled = true;
+				// lamps[i] -> Enabled = true;
+				lamps[i] -> Font -> Color = clWhite;
+				lamps[i] -> Repaint();
+			}
+		}
+		if(lampER != 0) {
+			// lampER -> Enabled = true;
+			lampER -> Font -> Color = clRed;
             lampER -> Repaint();
         }
     }
@@ -521,6 +571,7 @@ BCD TAddressRegister::GateBCD(int i)
        	if(digits[i-1].ToInt() < 0) {
         	CPU -> AddressExitCheck ->
             	SetStop("Address Exit Check during GateBCD(#2)");
+            F1415L -> DisplayAddrChannel(digits[i-1],true);
             return(0);
         }
         return(digits[i-1].ToBCD());
@@ -662,27 +713,32 @@ void TAChannel::Display()
 {
 	int i;
 
-    for(i=0; i < 4; ++i) {
-    	lamps[i] -> Enabled = false;
-    }
+	for(i=0; i < 4; ++i) {
+		// lamps[i] -> Enabled = false;
+		lamps[i] -> Font -> Color = lampBGColor;
+	}
 
 	switch(AChannelSelect) {
 
     case A_Channel_None:
     	break;
 	case A_Channel_A:
-    	lamps[0] -> Enabled = true;
-        break;
-    case A_Channel_Mod:
-    	lamps[1] -> Enabled = true;
-        break;
-    case A_Channel_E:
-    	lamps[2] -> Enabled = true;
-        break;
-    case A_Channel_F:
-    	if(MAXCHANNEL > 1) {
-        	lamps[3] -> Enabled = true;
-        }
+		// lamps[0] -> Enabled = true;
+		lamps[0] -> Font -> Color = clWhite;
+		break;
+	case A_Channel_Mod:
+		// lamps[1] -> Enabled = true;
+		lamps[1] -> Font -> Color = clWhite;
+		break;
+	case A_Channel_E:
+		// lamps[2] -> Enabled = true;
+		lamps[2] -> Font -> Color = clWhite;
+		break;
+	case A_Channel_F:
+		if(MAXCHANNEL > 1) {
+			// lamps[3] -> Enabled = true;
+			lamps[3] -> Font -> Color = clWhite;
+		}
         break;
     }
 
@@ -699,7 +755,8 @@ void TAChannel::LampTest(bool b)
 
     if(b) {
     	for(i = 0; i < 4; ++i) {
-        	lamps[i] -> Enabled = true;
+			// lamps[i] -> Enabled = true;
+			lamps[i] -> Font -> Color = clWhite;
             lamps[i] -> Repaint();
         }
     }
@@ -786,14 +843,20 @@ void TAssemblyChannel::Display()
     int i;
 
     for(i=0; i < 8; ++i) {
-    	AssmLamps[i] -> Enabled = ((value.ToInt() & bitmask) != 0);
-        AssmComplLamps[i] -> Enabled = !AssmLamps[i] -> Enabled;
-    	AssmLamps[i] -> Repaint();
+		// AssmLamps[i] -> Enabled = ((value.ToInt() & bitmask) != 0);
+		AssmLamps[i] -> Font -> Color =
+			((value.ToInt() & bitmask) != 0) ? clWhite : lampBGColor;
+		// AssmComplLamps[i] -> Enabled = !AssmLamps[i] -> Enabled;
+		AssmComplLamps[i] -> Font -> Color =
+			((value.ToInt() & bitmask) != 0) ? lampBGColor : clWhite;
+		AssmLamps[i] -> Repaint();
         AssmComplLamps[i] -> Repaint();
         bitmask <<= 1;
     }
 
-    AssmERLamp -> Enabled = (!valid || !value.CheckParity());
+	// AssmERLamp -> Enabled = (!valid || !value.CheckParity());
+	AssmERLamp -> Font -> Color = (!valid || !value.CheckParity()) ?
+        clRed : lampBGColor;
     AssmERLamp -> Repaint();
 }
 
@@ -803,15 +866,18 @@ void TAssemblyChannel::LampTest(bool b)
 
 	if(b) {
     	for(i=0; i < 8; ++i) {
-        	AssmLamps[i] -> Enabled = true;
-            AssmComplLamps[i] -> Enabled = true;
-            AssmLamps[i] -> Repaint();
-            AssmComplLamps[i] -> Repaint();
-        }
-        AssmERLamp -> Enabled = true;
-        AssmERLamp -> Repaint();
-    }
-    else {
+			// AssmLamps[i] -> Enabled = true;
+			// AssmComplLamps[i] -> Enabled = true;
+			AssmLamps[i] -> Font -> Color = clWhite;
+			AssmComplLamps[i] -> Font -> Color = clWhite;
+			AssmLamps[i] -> Repaint();
+			AssmComplLamps[i] -> Repaint();
+		}
+		// AssmERLamp -> Enabled = true;
+		AssmERLamp -> Font -> Color = clRed;
+		AssmERLamp -> Repaint();
+	}
+	else {
     	Display();
     }
 }
@@ -1019,7 +1085,7 @@ T1410CPU::T1410CPU()
     StorageScan = SSCAN_OFF;
     CycleControl = CYCLE_OFF;
     CheckControl = CHECK_STOP;
-    DiskWrInhibit = false;
+	DiskWrInhibit = false;
     AsteriskInsert = true;
     InhibitPrintOut = false;
     BitSwitches = BCD(0);
@@ -1043,7 +1109,7 @@ T1410CPU::T1410CPU()
     IRing -> lamps[12] = F1415L -> Light_I_12;
 
     ARing = new TRingCounter(6);
-    ARing -> lamps[0] = F1415L -> Light_A_1;
+	ARing -> lamps[0] = F1415L -> Light_A_1;
     ARing -> lamps[1] = F1415L -> Light_A_2;
     ARing -> lamps[2] = F1415L -> Light_A_3;
     ARing -> lamps[3] = F1415L -> Light_A_4;
@@ -1102,8 +1168,9 @@ T1410CPU::T1410CPU()
     //	reset during Program Reset, but some are.
 
     StopLatch = true;
-    F1415L -> Light_Stop -> Enabled = true;
-    StopKeyLatch = false;
+	// F1415L -> Light_Stop -> Enabled = true;
+	F1415L -> Light_Stop -> Font -> Color = clRed;
+	StopKeyLatch = false;
     DisplayModeLatch = false;
 	StorageWrapLatch = false;
     ProcessRoutineLatch = false;
@@ -1133,26 +1200,40 @@ T1410CPU::T1410CPU()
     Overflow = new TDisplayLatch(F1415L -> Light_Overflow,false);
     DivideOverflow = new TDisplayLatch(F1415L -> Light_Divide_Overflow,false);
     ZeroBalance = new TDisplayLatch(F1415L -> Light_Zero_Balance,false);
-    PriorityAlert = new TDisplayLatch(F1415L -> Light_Priority_Alert,false);
+	PriorityAlert = new TDisplayLatch(
+		F1415L -> Light_Priority_Alert,false,clRed);
 
     //	Build the various check latches.  Program Reset does reset these
 
-    AChannelCheck = new TDisplayLatch(F1415L -> Light_Check_AChannel);
-    BChannelCheck = new TDisplayLatch(F1415L -> Light_Check_BChannel);
-    AssemblyChannelCheck = new TDisplayLatch(F1415L -> Light_Check_AssemblyChannel);
-    AddressChannelCheck = new TDisplayLatch(F1415L -> Light_Check_AddressChannel);
-    AddressExitCheck = new TDisplayLatch(F1415L -> Light_Check_AddressExit);
-    ARegisterSetCheck = new TDisplayLatch(F1415L -> Light_Check_ARegisterSet);
-    BRegisterSetCheck = new TDisplayLatch(F1415L -> Light_Check_BRegisterSet);
-    OpRegisterSetCheck = new TDisplayLatch(F1415L -> Light_Check_OpRegisterSet);
-    OpModifierSetCheck = new TDisplayLatch(F1415L -> Light_Check_OpModifierSet);
-    ACharacterSelectCheck = new TDisplayLatch(F1415L -> Light_Check_ACharacterSelect);
-    BCharacterSelectCheck = new TDisplayLatch(F1415L -> Light_Check_BCharacterSelect);
+	AChannelCheck = new TDisplayLatch(F1415L -> Light_Check_AChannel, clRed);
+	BChannelCheck = new TDisplayLatch(F1415L -> Light_Check_BChannel, clRed);
+	AssemblyChannelCheck = new TDisplayLatch(
+		F1415L -> Light_Check_AssemblyChannel, clRed);
+	AddressChannelCheck = new TDisplayLatch(
+		F1415L -> Light_Check_AddressChannel, clRed);
+	AddressExitCheck = new TDisplayLatch(
+		F1415L -> Light_Check_AddressExit, clRed);
+	ARegisterSetCheck = new TDisplayLatch(
+		F1415L -> Light_Check_ARegisterSet, clRed);
+	BRegisterSetCheck = new TDisplayLatch(
+		F1415L -> Light_Check_BRegisterSet, clRed);
+	OpRegisterSetCheck = new TDisplayLatch(
+		F1415L -> Light_Check_OpRegisterSet, clRed);
+	OpModifierSetCheck = new TDisplayLatch(
+		F1415L -> Light_Check_OpModifierSet, clRed);
+	ACharacterSelectCheck = new TDisplayLatch(
+		F1415L -> Light_Check_ACharacterSelect, clRed);
+	BCharacterSelectCheck = new TDisplayLatch(
+		F1415L -> Light_Check_BCharacterSelect, clRed);
 
-    IOInterlockCheck = new TDisplayLatch(F1415L -> Light_Check_IOInterlock);
-    AddressCheck = new TDisplayLatch(F1415L -> Light_Check_AddressCheck);
-    RBCInterlockCheck = new TDisplayLatch(F1415L -> Light_Check_IOInterlock);
-    InstructionCheck = new TDisplayLatch(F1415L -> Light_Check_InstructionCheck);
+	IOInterlockCheck = new TDisplayLatch(
+		F1415L -> Light_Check_IOInterlock, clRed);
+	AddressCheck = new TDisplayLatch(
+		F1415L -> Light_Check_AddressCheck, clRed);
+	RBCInterlockCheck = new TDisplayLatch(
+		F1415L -> Light_Check_IOInterlock, clRed);
+	InstructionCheck = new TDisplayLatch(
+		F1415L -> Light_Check_InstructionCheck, clRed);
 
     //	Build the Data Registers
 
@@ -1295,8 +1376,8 @@ T1410CPU::T1410CPU()
 
     //	Set up the indicators
 
-    OffNormal = new TDisplayIndicator(F1415L -> Light_Off_Normal,
-    	&(CPU -> IndicatorOffNormal));
+	OffNormal = new TDisplayIndicator(F1415L -> Light_Off_Normal,
+		&(CPU -> IndicatorOffNormal), clRed);
 
     //  Finally, create any I/O devices
 
@@ -1599,9 +1680,10 @@ void T1410CPU::LoadCore(String filename)
     //	Convert from decimal to long, and validate.
 
     coresize = atol(file_coresize);
-	if(coresize < 0) {
-		Application -> MessageBox(L"Dump contained negative value for core size.",
-			L"Negative Core Size in File",MB_OK);
+	if(coresize <= 0) {
+		Application -> MessageBox(L"Dump contained 0 or negative value "
+			L"for core size.",
+			L"Negative or Zero Core Size in File",MB_OK);
 		// fclose(fd);
 		delete fd;
 		fd = NULL;

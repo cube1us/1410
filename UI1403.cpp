@@ -36,6 +36,9 @@
 #include "UI1410DEBUG.h"
 
 TFI1403 *FI1403;
+
+const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
+
 //---------------------------------------------------------------------------
 __fastcall TFI1403::TFI1403(TComponent* Owner)
     : TForm(Owner)
@@ -90,8 +93,12 @@ bool TFI1403::NextLine() {
 
 void __fastcall TFI1403::StartClick(TObject *Sender)
 {
-    if(LightPrintCheck -> Enabled || LightEndofForms -> Enabled ||
-       LightFormsCheck -> Enabled || LightSyncCheck -> Enabled) {
+	// if(LightPrintCheck -> Enabled || LightEndofForms -> Enabled ||
+	//    LightFormsCheck -> Enabled || LightSyncCheck -> Enabled) {
+	if(LightPrintCheck -> Font -> Color != lampBGColor ||
+	   LightEndofForms -> Font -> Color != lampBGColor ||
+	   LightFormsCheck -> Font -> Color != lampBGColor ||
+	   LightSyncCheck -> Font -> Color != lampBGColor) {
        return;
     }
     PrinterIODevice -> Start();                 //  If OK, will light READY
@@ -100,17 +107,21 @@ void __fastcall TFI1403::StartClick(TObject *Sender)
 
 void __fastcall TFI1403::CheckResetClick(TObject *Sender)
 {
-    LightPrintCheck -> Enabled = false;
-    LightEndofForms -> Enabled = false;
-    LightFormsCheck -> Enabled = false;
-    LightSyncCheck -> Enabled = false;
-    PrinterIODevice -> CheckReset();
+	// LightPrintCheck -> Enabled = false;
+	// LightEndofForms -> Enabled = false;
+	// LightFormsCheck -> Enabled = false;
+	// LightSyncCheck -> Enabled = false;
+	LightPrintCheck -> Font -> Color = lampBGColor;
+	LightEndofForms -> Font -> Color = lampBGColor;
+	LightFormsCheck -> Font -> Color = lampBGColor;
+	LightSyncCheck -> Font -> Color = lampBGColor;
+	PrinterIODevice -> CheckReset();
 }
 //---------------------------------------------------------------------------
 
 void __fastcall TFI1403::StopClick(TObject *Sender)
 {
-    PrinterIODevice -> Stop();                      //  Will unlight READY
+	PrinterIODevice -> Stop();                      //  Will unlight READY
 }
 //---------------------------------------------------------------------------
 

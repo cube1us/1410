@@ -20,6 +20,8 @@
  *  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#define LAMP_BG_COLOR 0x00606060
+
 typedef void (__closure *TInstructionExecuteRoutine)();
 
 extern long ten_thousands[],thousands[],hundreds[],tens[];
@@ -126,7 +128,8 @@ class TDisplayIndicator : public TDisplayObject {
 
 protected:
 	TLabel *lamp;
-    bool (__closure *display)();
+	bool (__closure *display)();
+	TColor onColor;
 
 public:
 
@@ -137,21 +140,24 @@ public:
     //	stuff the display function needs (an object pointer is automatically
     //	embeeded in an __closure *)
 
-	TDisplayIndicator(TLabel *l,bool (__closure *func)() ) {
-    	lamp = l;
-        display = func;
+	TDisplayIndicator(TLabel *l,bool (__closure *func)(), TColor onColor ) {
+		lamp = l;
+		display = func;
+		this -> onColor = onColor;
     }
 
 	virtual void OnComputerReset() { ; }	// These have no state to reset
     virtual void OnProgramReset() { ; }		// These have no state to reset
 
     void Display() {
-    	lamp -> Enabled = display();
-        lamp -> Repaint();
-    }
+		// lamp -> Enabled = display();
+		lamp -> Font -> Color = display() ? onColor : (TColor) LAMP_BG_COLOR;
+		lamp -> Repaint();
+	}
 
-    void LampTest(bool b) {
-    	lamp -> Enabled = (b ? true : display());
+	void LampTest(bool b) {
+		// lamp -> Enabled = (b ? true : display());
+		lamp -> Font -> Color = b ? onColor : (TColor) LAMP_BG_COLOR;
         lamp -> Repaint();
 	}
 };
@@ -169,11 +175,14 @@ class TDisplayLatch : public TDisplayObject {
 protected:
 	bool state;							// Latches can be set or reset
     bool doprogramreset;				// Some are reset by PR, some are not.
-    TLabel *lamp;						// Pointer to display lamp.
+	TLabel *lamp;						// Pointer to display lamp.
+    TColor onColor;                     // Color to use when lamp is on.
 
 public:
 	TDisplayLatch(TLabel *l);			// Constructor - Set up lamp
-    TDisplayLatch(TLabel *l, bool progreset);  // Same, but inihibit PR
+    TDisplayLatch(TLabel *l, TColor onColor);  // Same, but for red ones
+	TDisplayLatch(TLabel *l, bool progreset);  // Same, but inihibit PR
+   	TDisplayLatch(TLabel *l, bool progreset, TColor onColor);  // No PR, red
 
     virtual void OnComputerReset();		// Define Computer Reset behavior now
     virtual void OnProgramReset();		// Define Program Reset behavior now too
@@ -185,7 +194,7 @@ public:
 
     inline void Reset() { state = false; }
     inline void Set() { state = true; }
-    inline void Set(bool b) { state = b; }
+    void Set(bool b);
     void SetStop(char const *msg);
     inline bool State() { return state; }
 };
@@ -450,7 +459,8 @@ class T1410Channel;
 #define CHANNEL1 0
 #define CHANNEL2 1
 
-#define STORAGE 80000
+// #define STORAGE 80000
+#define STORAGE 40000
 
 #define I_RING_OP 0
 #define I_RING_1 1
@@ -698,6 +708,7 @@ public:
 
 	void LoadCore(String file);	//	Loads core from a file
 	void DumpCore(String file);	//	Dumps core to a file
+    void ClearCore();           //  Clears core
 
 
 public:
