@@ -60,3 +60,52 @@ void __fastcall TFI14101::ClearCore1Click(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
+
+void __fastcall TFI14101::N20KClick(TObject *Sender)
+{
+	SetCoreSize(20000);
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI14101::N40KClick(TObject *Sender)
+{
+	SetCoreSize(40000);
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI14101::N60KClick(TObject *Sender)
+{
+	SetCoreSize(60000);
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI14101::N80KClick(TObject *Sender)
+{
+	SetCoreSize(80000);
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI14101::N100KClick(TObject *Sender)
+{
+	SetCoreSize(100000);
+}
+//---------------------------------------------------------------------------
+
+void TFI14101::SetCoreSize(int size) {
+
+	CPU -> coresize = size;
+
+	N20K -> Checked = false;
+	N40K -> Checked = false;
+	N60K -> Checked = false;
+	N80K -> Checked = false;
+	N100K -> Checked = false;
+
+	switch(size) {
+		case 20000: N20K -> Checked = true; break;
+		case 40000: N40K -> Checked = true; break;
+		case 60000: N60K -> Checked = true; break;
+		case 80000: N80K -> Checked = true; break;
+		case 100000: N100K -> Checked = true; break;
+	}
+}

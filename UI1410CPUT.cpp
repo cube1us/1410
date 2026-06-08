@@ -1358,11 +1358,11 @@ T1410CPU::T1410CPU()
 
 	CompareBLTA -> Set();
     I_AR -> Set(1);
-    AdderResult = 0;
+	AdderResult = 0;
 
 	//	Initialize core-load
 
-	for(i=0; i < STORAGE; ++i) {
+	for(i=0; i < CPU -> coresize; ++i) {
 		core[i] = BITC;
     }
 
@@ -1508,7 +1508,7 @@ void T1410CPU::Readout()
         return;
     }
 
-    if(i >= STORAGE) {
+    if(i >= CPU -> coresize) {
         AddressCheck ->
         	SetStop("Address Check: STAR value > storage size");
         B_Reg -> Set(0);
@@ -1542,7 +1542,7 @@ void T1410CPU::Store(BCD bcd)
         return;
     }
 
-    if(i >= STORAGE) {
+    if(i >= CPU -> coresize) {
         AddressCheck ->
         	SetStop("Address Check: Star value > size of storage during store");
         return;
@@ -1574,7 +1574,7 @@ long T1410CPU::STARScan()
     long temp;
 
 	temp = STAR -> Gate() + scan_mod[ScanRing -> State()];
-    if(temp >= STORAGE) {
+    if(temp >= CPU -> coresize) {
         temp = 0;
         StorageWrapLatch = true;
     }
@@ -1594,7 +1594,7 @@ long T1410CPU::STARMod(int mod)
     long temp;
 
 	temp = STAR -> Gate() + mod;
-    if(temp >= STORAGE) {
+    if(temp >= CPU -> coresize) {
         temp = 0;
         StorageWrapLatch = true;
 	}
@@ -1614,7 +1614,7 @@ bool T1410CPU::StorageWrapCheck(int mod) {
     switch(mod) {
 
     case 1:
-        if(STAR -> Gate() == STORAGE-1) {
+        if(STAR -> Gate() == (CPU -> coresize)-1) {
             return(StorageWrapLatch = true);
         }
         break;
@@ -1634,7 +1634,7 @@ void T1410CPU::ClearCore()
 {
 	long loc;
 
-	for(loc = 0; loc < STORAGE; ++loc) {
+	for(loc = 0; loc < CPU -> coresize; ++loc) {
 		core[loc].Set(BITC);
 	}
 }
@@ -1645,10 +1645,11 @@ void T1410CPU::LoadCore(String filename)
 {
 	// FILE *fd;
 	TFileStream *fd;
-	long coresize,loc;
+	long loadCoresize,loc;
 	char file_coresize[6];
-	short int file_core_short[STORAGE];
-    int file_core_int[STORAGE];
+	// I tried making the following CPU -> coresize, but things died then...
+	short int file_core_short[MAXSTORAGE];
+	int file_core_int[MAXSTORAGE];
 	long fileSize, wordSize;
 
 	//	First open the file.
@@ -1663,9 +1664,9 @@ void T1410CPU::LoadCore(String filename)
 		Application -> MessageBox(/* L"Unable to open file to load core.", */
 			tmpMsg.c_str(),L"Load Core Error",MB_OK);
 		return;
-    }
+	}
 
-    //	Next, read in the (5 digit) core size
+	//	Next, read in the (5 digit) core size
 
 	file_coresize[sizeof(file_coresize)-1] = '\0';
 	if(fd -> Read(&file_coresize,5) /* fread(&file_coresize,1,5,fd) */ != 5) {
@@ -1675,12 +1676,12 @@ void T1410CPU::LoadCore(String filename)
 		delete fd;
 		fd = NULL;
 		return;
-    }
+	}
 
-    //	Convert from decimal to long, and validate.
+	//	Convert from decimal to long, and validate.
 
-    coresize = atol(file_coresize);
-	if(coresize <= 0) {
+	loadCoresize = atol(file_coresize);
+	if(loadCoresize <= 0) {
 		Application -> MessageBox(L"Dump contained 0 or negative value "
 			L"for core size.",
 			L"Negative or Zero Core Size in File",MB_OK);
@@ -1695,7 +1696,7 @@ void T1410CPU::LoadCore(String filename)
 	//  case.
 
 	fileSize = fd -> Size - 5;
-	wordSize = fileSize / coresize;
+	wordSize = fileSize / loadCoresize;
 	if(wordSize != 2 and wordSize != 4) {
 		Application -> MessageBox(L"WARNING: Calculated word size is neither "
 			L"2 nor 4.",
@@ -1703,7 +1704,7 @@ void T1410CPU::LoadCore(String filename)
 	}
 
 
-	if(coresize > STORAGE) {
+	if(loadCoresize > CPU -> coresize) {
 		Application -> MessageBox(L"Warning: Dump contained core size greater "
 			L"than simlator's.",
 			L"Large Core Size in File",MB_OK);
@@ -1711,13 +1712,13 @@ void T1410CPU::LoadCore(String filename)
 		// delete fd;
 		// fd = NULL;
 		// return;
-		coresize = STORAGE;
+		loadCoresize = CPU -> coresize;
 	}
 
 	//	Read in the data from the dump file.
 
-	if(wordSize == 2 && fd -> Read(&file_core_short,coresize*wordSize) !=
-		coresize*wordSize) {
+	if(wordSize == 2 && fd -> Read(&file_core_short,loadCoresize*wordSize) !=
+		loadCoresize*wordSize) {
 		Application -> MessageBox(L"Error loading core data from file",
 			L"Error Loading Core",MB_OK);
 		// fclose(fd);
@@ -1726,9 +1727,9 @@ void T1410CPU::LoadCore(String filename)
 		return;
 	}
 
-	if(wordSize == 4 && fd -> Read(&file_core_int,coresize*wordSize) !=
+	if(wordSize == 4 && fd -> Read(&file_core_int,loadCoresize*wordSize) !=
 		/* fread(&file_core,sizeof(int),coresize,fd) */
-			coresize*wordSize) {
+			loadCoresize*wordSize) {
 		Application -> MessageBox(L"Error loading core data from file",
 			L"Error Loading Core",MB_OK);
 		// fclose(fd);
@@ -1739,14 +1740,14 @@ void T1410CPU::LoadCore(String filename)
 
 	//	Finally, copy the data to core.
 
-	for(loc=0; loc < coresize; ++loc) {
+	for(loc=0; loc < loadCoresize; ++loc) {
 		core[loc].Set(wordSize == 2 ? (int)file_core_short[loc] :
 			(int)file_core_int[loc]);
 	}
 
 	// fclose(fd);
 	delete fd;
-    fd = NULL;
+	fd = NULL;
 	Application -> MessageBox(L"Core Loaded!",L"Core Loaded",MB_OK);
 }
 
@@ -1755,8 +1756,14 @@ void T1410CPU::DumpCore(String filename)
 	// FILE *fd;
     TFileStream *fd;
     long loc;
-	short int file_core[STORAGE];
-	char coresize[6];
+	short int file_core[MAXSTORAGE];
+	char s_coresize[6];
+
+	//  Limitation:  The Dump format can only hanlded 99999 chars.
+	//  I didn't want to add a 6th digit because it would break
+	//  old dump riles.
+
+	int dumpCoresize = CPU -> coresize <= 99999 ? coresize : 99999;
 
     //	First, prepare a file.
 
@@ -1774,15 +1781,17 @@ void T1410CPU::DumpCore(String filename)
 
 	//	Then, copy core to an integer array
 
-	for(loc=0; loc < STORAGE; ++loc){
+	for(loc=0; loc < CPU -> coresize; ++loc){
 		file_core[loc] = core[loc].ToInt();
-    }
+	}
 
-    //	Write out the core size to the file
+	DEBUG("A Location 0 Core %d file_core %d",core[0].ToInt(), file_core[0]);
 
-	std::sprintf(coresize,"%05d",STORAGE);
+	//	Write out the core size to the file
+
+	std::sprintf(s_coresize,"%05ld",dumpCoresize);
 	// if(fprintf(fd,"%05d",STORAGE) != 5) {
-	if(fd -> Write(&coresize,5) != 5) {
+	if(fd -> Write(&s_coresize,5) != 5) {
 		Application -> MessageBox(L"Error writing out core size.",
 			L"Core Size Write Error",MB_OK);
 		// fclose(fd);
@@ -1791,11 +1800,13 @@ void T1410CPU::DumpCore(String filename)
 		return;
 	}
 
+	DEBUG("B Location 0 Core %d file_core %d",core[0].ToInt(), file_core[0]);
+
 	//	Then write out the integer array
 
 	// if(fwrite(&file_core,sizeof(int),STORAGE,fd) != STORAGE) {
-	if(fd -> Write(&file_core,STORAGE*sizeof(short int)) !=
-			STORAGE*sizeof(short int)) {
+	if(fd -> Write(&file_core,(dumpCoresize)*sizeof(short int)) !=
+			(dumpCoresize)*sizeof(short int)) {
 		Application -> MessageBox(L"Error writing out core file.",
 			L"File Write Error",MB_OK);
 		// fclose(fd);
@@ -1803,6 +1814,8 @@ void T1410CPU::DumpCore(String filename)
 		fd = NULL;
 		return;
 	}
+
+	DEBUG("C Location 0 Core %d file_core %d",core[0].ToInt(), file_core[0]);
 
 	Application -> MessageBox(L"Core Dumped!",L"Core Dumped",MB_OK);
 	// fclose(fd);

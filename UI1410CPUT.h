@@ -459,8 +459,9 @@ class T1410Channel;
 #define CHANNEL1 0
 #define CHANNEL2 1
 
-// #define STORAGE 80000
-#define STORAGE 40000
+
+#define MAXSTORAGE 100000
+// #define STORAGE 40000
 
 #define I_RING_OP 0
 #define I_RING_1 1
@@ -518,9 +519,11 @@ class T1410CPU {
 
 private:
 
-	BCD core[STORAGE];
+	BCD core[MAXSTORAGE];                   // Max possible core.
 
 public:
+
+	long int coresize = 40000;              // Actual/current size of memory
 
 	//	Wiring list
 

@@ -35,10 +35,22 @@ __published:	// IDE-managed Components
 	TOpenDialog *LoadCoreDialog;
 	TSaveDialog *DumpCoreDialog;
 	TMenuItem *ClearCore1;
+	TMenuItem *S1;
+	TMenuItem *N20K;
+	TMenuItem *N40K;
+	TMenuItem *N60K;
+	TMenuItem *N80K;
+	TMenuItem *N100K;
 	void __fastcall Load1Click(TObject *Sender);
 	void __fastcall Dump1Click(TObject *Sender);
 	void __fastcall ClearCore1Click(TObject *Sender);
+	void __fastcall N20KClick(TObject *Sender);
+	void __fastcall N40KClick(TObject *Sender);
+	void __fastcall N60KClick(TObject *Sender);
+	void __fastcall N80KClick(TObject *Sender);
+	void __fastcall N100KClick(TObject *Sender);
 private:	// User declarations
+    void SetCoreSize(int i);
 public:		// User declarations
 	__fastcall TFI14101(TComponent* Owner);
 };

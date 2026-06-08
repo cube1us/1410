@@ -343,7 +343,7 @@ void T1410Channel::DoOutput(TAddressRegister *addr) {
         addr -> Set(CPU -> STARMod(+1));
     }
     else {
-        addr -> Set(STORAGE);
+        addr -> Set(CPU -> coresize);
     }
 
     //  Now that the data is all sent, if we are at IntEndofTransfer (either
@@ -405,7 +405,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
                 addr -> Set(CPU -> STARMod(1));     //  Bump address register
             }
             else {
-                addr -> Set(STORAGE);             //  Wrap: Set reg. to EOM+1
+				addr -> Set(CPU -> coresize);             //  Wrap: Set reg. to EOM+1
             }
         }
         IntEndofTransfer = true;
@@ -457,7 +457,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
         if(CPU -> StorageWrapLatch) {               //  If storage wrap -- done
             IntEndofTransfer = true;
             EndofRecord = true;
-            addr -> Set(STORAGE);
+			addr -> Set(CPU -> coresize);
         }
         else {
             addr -> Set(CPU -> STARMod(1));         //  Bump address register
