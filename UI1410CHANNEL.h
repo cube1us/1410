@@ -99,7 +99,9 @@ public:
 
     T1410IODevice *CurrentDevice;           // Ptr to device doing transfer
     TBusyDevice *UnitControlOverlapBusy;    // Busy counter for WTM use.
-    THopper *Hopper[5];                     // Read/Punch Hoppers
+	THopper *Hopper[5];                     // Read/Punch Hoppers
+
+	int minimumOverlapCounter;              // From device's minimumOverlap
 
     enum TTapeDensity {
     	DENSITY_200_556 = 0, DENSITY_200_800 = 1, DENSITY_556_800 = 2
@@ -178,15 +180,17 @@ public:
 class T1410IODevice : public TObject {
 
 protected:
-    T1410Channel *Channel;                  //  Channel device is attached to
+	T1410Channel *Channel;                  //  Channel device is attached to
+	int minimumOverlap;    // So device will not generate errorss in diagnostics
 
 public:
-    T1410IODevice(int devicenum,T1410Channel *Channel); //  Constructor
-    virtual int Select() = 0;                           //  Start an operation
-    virtual int StatusSample() = 0;                     //  Return device status
-    virtual void DoOutput() = 0;                        //  Channel -> Device
-    virtual void DoInput() = 0;                         //  Device -> Channel
-    virtual void DoUnitControl(BCD opmod);              //  Unit Control
+	T1410IODevice(int devicenum,T1410Channel *Channel); //  Constructor
+	virtual int Select() = 0;                           //  Start an operation
+	virtual int StatusSample() = 0;                     //  Return device status
+	virtual void DoOutput() = 0;                        //  Channel -> Device
+	virtual void DoInput() = 0;                         //  Device -> Channel
+	virtual void DoUnitControl(BCD opmod);              //  Unit Control
+    virtual int getMinimumOverlap();                	//  Access value
 };
 
 #endif

@@ -12,7 +12,7 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *  (file COPYING.txt) along with this program.  
+ *  (file COPYING.txt) along with this program.
  *  If not, see <https://www.gnu.org/licenses/>.
 */
 
@@ -42,6 +42,8 @@
 
 const TColor lampBGColor = (TColor) LAMP_BG_COLOR;
 
+#define CHANNELDEBUG 1
+
 //	Constructor.  Initializes state
 
 T1410Channel::T1410Channel(
@@ -50,7 +52,7 @@ T1410Channel::T1410Channel(
         TLabel *LampRBCInterlock,
         TLabel *LampRead,
         TLabel *LampWrite,
-        TLabel *LampOverlap,
+		TLabel *LampOverlap,
         TLabel *LampNotOverlap,
         TLabel *LampNotReady,
         TLabel *LampBusy,
@@ -77,7 +79,7 @@ T1410Channel::T1410Channel(
     ChInterlock = new TDisplayLatch(LampInterlock,false);
     ChRBCInterlock = new TDisplayLatch(LampRBCInterlock,false);
     ChRead = new TDisplayLatch(LampRead,false);
-    ChWrite = new TDisplayLatch(LampWrite,false);
+	ChWrite = new TDisplayLatch(LampWrite,false);
     ChOverlap = new TDisplayLatch(LampOverlap,false);
     ChNotOverlap = new TDisplayLatch(LampNotOverlap,false);
 
@@ -104,7 +106,7 @@ T1410Channel::T1410Channel(
     }
 
     CurrentDevice = NULL;
-    MoveMode = LoadMode = false;
+	MoveMode = LoadMode = false;
     ExtEndofTransfer = IntEndofTransfer = false;
     CycleRequired = false;
     InputRequest = false;
@@ -231,7 +233,7 @@ void T1410Channel::Display() {
     ChInterlock -> Display();
     ChRBCInterlock -> Display();
     ChRead -> Display();
-    ChWrite -> Display();
+	ChWrite -> Display();
     ChOverlap -> Display();
     ChNotOverlap -> Display();
 }
@@ -266,7 +268,7 @@ T1410IODevice *T1410Channel::GetIODevice(int device) {
 
     if(device < 0 || device > 64) {
         return(NULL);
-    }
+	}
     return(Devices[device]);
 }
 
@@ -290,23 +292,23 @@ void T1410Channel::DoOutput(TAddressRegister *addr) {
 
     //  If we have a GMWM, and we are not doing a Write to End of Core,
     //  then we are done transferring data from memory.  (End of core
-    //  operations attempted in overlap mode behave as though they were
+	//  operations attempted in overlap mode behave as though they were
     //  normal operations on the 1410).
 
-    //  Note: TEST CHANGE: Do NOT clear WM in move mode.  Let device
-    //  see it.  Reason:  M%21 needs to see it to print WM as 1.
-    //  Otherwise, Clear the WM from the input data if in Move mode
+	//  Note: TEST CHANGE: Do NOT clear WM in move mode.  Let device
+	//  see it.  Reason:  M%21 needs to see it to print WM as 1.
+	//  Otherwise, Clear the WM from the input data if in Move mode
 
-    //  Then (regardless of mode) transfer the data to Channel register R1
-    //  Also, if we actually have read a character out, check for storage
-    //  wrap, which also ends the transfer.
+	//  Then (regardless of mode) transfer the data to Channel register R1
+	//  Also, if we actually have read a character out, check for storage
+	//  wrap, which also ends the transfer.
 
-    if(tempbcd.TestGMWM() &&
-        (ChOverlap -> State() ||
-         CPU -> Op_Mod_Reg -> Get().To6Bit() != OP_MOD_SYMBOL_X )) {
-        IntEndofTransfer = true;
+	if(tempbcd.TestGMWM() &&
+		(ChOverlap -> State() ||
+		 CPU -> Op_Mod_Reg -> Get().To6Bit() != OP_MOD_SYMBOL_X )) {
+		IntEndofTransfer = true;
         EndofRecord = true;
-    }
+	}
     else {
         /*
         if(MoveMode) {
@@ -314,7 +316,7 @@ void T1410Channel::DoOutput(TAddressRegister *addr) {
             tempbcd.SetOddParity();
         }
         */
-        SetR1(tempbcd);
+		SetR1(tempbcd);
         if(CPU -> StorageWrapLatch) {
             IntEndofTransfer = true;
             EndofRecord = true;
@@ -341,7 +343,7 @@ void T1410Channel::DoOutput(TAddressRegister *addr) {
 
     if(!CPU -> StorageWrapLatch) {
         addr -> Set(CPU -> STARMod(+1));
-    }
+	}
     else {
         addr -> Set(CPU -> coresize);
     }
@@ -351,7 +353,7 @@ void T1410Channel::DoOutput(TAddressRegister *addr) {
     //  we quit.  Note that the device may have already set ExtEndofTransfer!
 
     if(IntEndofTransfer) {
-        ExtEndofTransfer = true;
+		ExtEndofTransfer = true;
     }
 
 }
@@ -368,7 +370,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
             Set(this == CPU -> Channel[CHANNEL1] ? CYCLE_E : CYCLE_F);
         *(CPU -> STAR) = *addr;                     //  Copy memory address
         CPU -> Readout();                           //  Get existing memory
-        CPU -> StorageWrapCheck(+1);                //  Check for storage wrap
+		CPU -> StorageWrapCheck(+1);                //  Check for storage wrap
         CPU -> AChannel -> Select(                  //  Gate A channel approp.
             this == CPU -> Channel[CHANNEL1] ?
                 TAChannel::A_Channel_E : TAChannel::A_Channel_F );
@@ -388,14 +390,14 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
     //  (Note that the "to end of core" mods are all not overlapped)
 
     if(!EndofRecord && CPU -> B_Reg -> Get().TestGMWM()) {
-        if(ChOverlap -> State() ||
+		if(ChOverlap -> State() ||
            (CPU -> Op_Mod_Reg -> Get().To6Bit()) != OP_MOD_SYMBOL_DOLLAR) {
-            EndofRecord = true;
+			EndofRecord = true;
         }
     }
 
     //  If no more input, or we hit GMWM, set internal end of transfer,
-    //  but keep on accepting characters until External end of transfer.
+	//  but keep on accepting characters until External end of transfer.
     //  Also, since we are about to set IntEndofTransfer, we will will
     //  have to advance the address register, to match the earlier fetch.
 
@@ -422,7 +424,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
         //  If parity is no good, set data check...
 
         if(!CPU -> AChannel -> Select().CheckParity()) {
-            SetStatus(GetStatus() | IOCHDATACHECK);
+			SetStatus(GetStatus() | IOCHDATACHECK);
 
             //  If asterisk insert, store an asterisk!
 
@@ -449,7 +451,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
         //  One good way: Run FORTRAN w/o Asterisk Insert!  ;-)
 
         if(!CPU -> AChannel -> Select().CheckParity()) {
-            CPU -> AChannelCheck -> SetStop("Data Check, No Asterisk Insert!");
+			CPU -> AChannelCheck -> SetStop("Data Check, No Asterisk Insert!");
             return;
         }
 
@@ -470,7 +472,7 @@ void T1410Channel::DoInput(TAddressRegister *addr) {
     //  call ChannelStrobe to actually do this when a key is pressed).
     //  But most of our input devices in the emulator are co-routines,
     //  so we have to call them back to give them a chance to strobe
-    //  the channel again.  Also, in the real world, a device would
+	//  the channel again.  Also, in the real world, a device would
     //  keep reading input data after the channel set Internal End of
     //  Transfer -- we have to give the input co-routine a way to
     //  finish reading it's record, even if we are no longer storing
@@ -525,66 +527,94 @@ void T1410Channel::DoOverlap() {
     long SaveSTAR;
     bool SaveStorageWrapLatch;
     char SaveCycle;
-    enum TAChannel::TAChannelSelect AChannelSave;
+	enum TAChannel::TAChannelSelect AChannelSave;
 
-    //  Save the state of things.  Probably this is overkill, but it
+	//  If this device has a minimum number of overlap cycles, do them
+	//  right away, so we don't have to go thru the save/restore process
+	//  below.
+
+	if(minimumOverlapCounter > 0) {
+		--minimumOverlapCounter;
+		if(minimumOverlapCounter == 0) {
+#ifdef CHANNELDEBUG
+			DEBUG("T1410Channel: Minimum Overlap Counter is now 0.");
+#endif
+		}
+		return;
+    }
+
+	//  Save the state of things.  Probably this is overkill, but it
     //  makes things a lot easier, because my storage cycles are not
     //  emulated perfectly.
 
     //  In order for things to work, this module MUST have ONLY ONE
-    //  exit point, so that things can be restored properly!
+	//  exit point, so that things can be restored properly!
 
     SaveCycle = CPU -> CycleRing -> State();
     SaveAReg = CPU -> A_Reg -> Get();
-    SaveBReg = CPU -> B_Reg -> Get();
+	SaveBReg = CPU -> B_Reg -> Get();
     SaveSTAR = CPU -> STAR -> Gate();
     SaveStorageWrapLatch = CPU -> StorageWrapLatch;
-    AChannelSave = CPU -> AChannel -> Selected();
+	AChannelSave = CPU -> AChannel -> Selected();
 
-    if((ChOp -> Get().ToInt() & OP_MOD_SYMBOL_W) == OP_MOD_SYMBOL_W) {
-        if(ExtEndofTransfer) {
-            PriorityRequest |= PROVERLAP;
-            ChOverlap -> Reset();
-            SetStatus(GetCurrentDevice() -> StatusSample());
-        }
-        else if(OutputRequest) {
-            CycleRequired = OutputRequest = false;
-            DoOutput(ChAddr);
-        }
-    }
+	if((ChOp -> Get().ToInt() & OP_MOD_SYMBOL_W) == OP_MOD_SYMBOL_W) {
+		if(ExtEndofTransfer) {
+			PriorityRequest |= PROVERLAP;
+#ifdef CHANNELDEBUG
+		DEBUG("T1410Channel: IAR is %ld, Ending overlapped Write operation.",
+			CPU -> I_AR -> getValue());
+#endif
+			ChOverlap -> Reset();
+			SetStatus(GetCurrentDevice() -> StatusSample());
+		}
+		else if(OutputRequest) {
+			CycleRequired = OutputRequest = false;
+			DoOutput(ChAddr);
+		}
+	}
 
-    else if((ChOp -> Get().ToInt() & OP_MOD_SYMBOL_R) == OP_MOD_SYMBOL_R) {
-        if(ExtEndofTransfer) {
+	else if((ChOp -> Get().ToInt() & OP_MOD_SYMBOL_R) == OP_MOD_SYMBOL_R) {
+		if(ExtEndofTransfer) {
 
-            //  We need the same kludge here we have for not overlapped mode.
-            //  (No exception for console here).  If there is no
-            //  remaining input character, we need to do one more channel
-            //  input call, so it can detect the end of transfer.
+			//  We need the same kludge here we have for not overlapped mode.
+			//  (No exception for console here).  If there is no
+			//  remaining input character, we need to do one more channel
+			//  input call, so it can detect the end of transfer.
 
-            if(!(GetR1Status() || GetR2Status())) {
-                DoInput(ChAddr);
-            }
-            SetStatus(GetCurrentDevice() -> StatusSample());
-            if(CycleRequired || GetR2Status() || !EndofRecord) {
-                SetStatus(GetStatus() | IOCHWLRECORD);
-            }
-            PriorityRequest |= PROVERLAP;
-            ChOverlap -> Reset();
-        }
-        else if(CycleRequired || InputRequest) {
+			if(!(GetR1Status() || GetR2Status())) {
+				DoInput(ChAddr);
+			}
+			SetStatus(GetCurrentDevice() -> StatusSample());
+			if(CycleRequired || GetR2Status() || !EndofRecord) {
+				SetStatus(GetStatus() | IOCHWLRECORD);
+			}
+
+			PriorityRequest |= PROVERLAP;
+			ChOverlap -> Reset();
+#ifdef CHANNELDEBUG
+			DEBUG("T1410CPU: IAR is %ld, Ending overlapped Read operation.",
+			CPU -> I_AR -> getValue());
+#endif
+		}
+
+		else if(CycleRequired || InputRequest) {
             CycleRequired = InputRequest = false;
             DoInput(ChAddr);
         }
     }
 
-    else {                                  //  Must be Unit Control
+	else {                                  //  Must be Unit Control
         if(ExtEndofTransfer) {
             SetStatus(GetCurrentDevice() -> StatusSample());
-            IntEndofTransfer = true;
+			IntEndofTransfer = true;
+#ifdef CHANNELDEBUG
+			DEBUG("T1410CPU: IAR is %ld, Ending overlapped Unit operation.",
+			CPU -> I_AR -> getValue());
+#endif
             PriorityRequest |= PROVERLAP;
             ChOverlap -> Reset();
         }
-        else if(UnitControlOverlapBusy != NULL &&
+		else if(UnitControlOverlapBusy != NULL &&
                 !UnitControlOverlapBusy -> TestBusy() ) {
             ExtEndofTransfer = true;
             UnitControlOverlapBusy = NULL;
@@ -595,7 +625,7 @@ void T1410Channel::DoOverlap() {
 
 
     CPU -> AChannel -> Select(AChannelSave);
-    CPU -> StorageWrapLatch = SaveStorageWrapLatch;
+	CPU -> StorageWrapLatch = SaveStorageWrapLatch;
     CPU -> STAR -> Set(SaveSTAR);
     CPU -> B_Reg -> Set(SaveBReg);
     CPU -> A_Reg -> Set(SaveAReg);
@@ -609,7 +639,8 @@ void T1410Channel::DoOverlap() {
 
 T1410IODevice::T1410IODevice(int devicenumber, T1410Channel *Ch) {
     Channel = Ch;
-    Ch -> AddIODevice(this,devicenumber);
+	Ch -> AddIODevice(this,devicenumber);
+	minimumOverlap = 0;             // Default no extra overlap cycles
 }
 
 //  Method to handle Unit Control for those devices which don't have unit
@@ -617,11 +648,16 @@ T1410IODevice::T1410IODevice(int devicenumber, T1410Channel *Ch) {
 
 void T1410IODevice::DoUnitControl(BCD opmod) {
     Channel -> SetStatus(Channel -> GetStatus() | IOCHNOTREADY);
-    DEBUG("Unit control not implemented for device");
+	DEBUG("T1410IODevice: IAR si %ld, Unit control not implemented for device",
+		CPU -> I_AR -> getValue());
     return;
 }
 
+//  Method to return the minimum overlap cycles
 
+int T1410IODevice::getMinimumOverlap() {
+    return(minimumOverlap);
+}
 
 //  And, finally, the 1410 IO Instruction Routines.  We implement them
 //  here to keep the I/O stuff together!
@@ -708,28 +744,40 @@ void T1410CPU::InstructionIO() {
     //  If overlapped, copy the BAR to the associated channel register,
     //  and start the I/O operation before returning.
 
-    if(CPU -> IOOverlapSelect) {
-        Ch -> ChOverlap -> Set();
+	if(CPU -> IOOverlapSelect) {
+
+		//  If this device has a minium overlap for read/write, set out
+		//  counter from that.  (The default is 0)
+
+		Ch -> minimumOverlapCounter =
+			Ch -> GetCurrentDevice() -> getMinimumOverlap();
+
+#ifdef CHANNELDEBUG
+		DEBUG("T1410Channel: IAR is %ld, Begin overlap R/W operation, "
+			"Minimum overlap counter is %d",
+			CPU -> I_AR -> getValue(), Ch -> minimumOverlapCounter);
+#endif
+		Ch -> ChOverlap -> Set();
         *(Ch -> ChAddr) = *B_AR;
         Ch -> ChOp -> Set(opmod);
-        if((opmod.ToInt() & OP_MOD_SYMBOL_W) == OP_MOD_SYMBOL_W) {
-            Ch -> DoOutput(Ch -> ChAddr);
+		if((opmod.ToInt() & OP_MOD_SYMBOL_W) == OP_MOD_SYMBOL_W) {
+			Ch -> DoOutput(Ch -> ChAddr);
         }
         else if((opmod.ToInt() & OP_MOD_SYMBOL_R) == OP_MOD_SYMBOL_R) {
-            Ch -> GetCurrentDevice() -> DoInput();
+			Ch -> GetCurrentDevice() -> DoInput();
         }
-        IRingControl = true;
-        return;
+		IRingControl = true;
+		return;
     }
 
-    //  If we get here, we are not overlapped.
+	//  If we get here, we are not overlapped.
 
     Ch -> ChNotOverlap -> Set();
 
     if((opmod.ToInt() & OP_MOD_SYMBOL_W) == OP_MOD_SYMBOL_W) {
         CPU -> Display();
         while(!Ch -> ExtEndofTransfer) {
-            Ch -> DoOutput(B_AR);
+			Ch -> DoOutput(B_AR);
         }
         Ch -> ChNotOverlap -> Reset();
         Ch -> SetStatus(Ch -> GetCurrentDevice() -> StatusSample());
@@ -831,9 +879,13 @@ void T1410CPU::InstructionUnitControl() {
     //  fire things up, then return to the insturction stream.
     //  (Only a Tape Mark (M) unit control causes overlap).
 
-    if((opmod.To6Bit() & 0x3f) ==  OP_MOD_SYMBOL_M &&
-       CPU -> IOOverlapSelect) {
-        Ch -> ChOverlap -> Set();
+	if((opmod.To6Bit() & 0x3f) ==  OP_MOD_SYMBOL_M &&
+	   CPU -> IOOverlapSelect) {
+#ifdef CHANNELDEBUG
+		DEBUG("T1410CPU: IAR is %ld, Begin overlapped WTM operation.",
+			CPU -> I_AR -> getValue());
+#endif
+		Ch -> ChOverlap -> Set();
         Ch -> ChOp -> Set(opmod);
         Ch -> DoUnitControl(opmod);
         IRingControl = true;
