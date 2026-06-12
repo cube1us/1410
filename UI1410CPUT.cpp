@@ -149,9 +149,14 @@ TBusyDevice::TBusyDevice() {
 void TBusyDevice::BusyPass() {
     TBusyDevice *p;
     for(p = FirstBusyDevice; p != NULL; p = p -> NextBusyDevice) {
-        if(p -> BusyTime != 0) {
-            --(p -> BusyTime);
-        }
+		if(p -> BusyTime != 0) {
+			--(p -> BusyTime);
+			if(p -> BusyTime == 0) {
+				DEBUG("TBusyDevice: IAR is %ld, BusyPass: "
+					"Busy Device, time is now 0.",
+					CPU -> I_AR -> getValue());
+            }
+		}
     }
 }
 
@@ -648,6 +653,13 @@ void TAddressRegister::operator=(TAddressRegister &source)
     	digits[i] = source.digits[i];
         set[i] = source.set[i];
     }
+}
+
+//  Method to return the internal integer value in an address register,
+//  useful for debugging.
+
+long TAddressRegister::getValue() {
+    return i_value;
 }
 
 
@@ -1789,7 +1801,7 @@ void T1410CPU::DumpCore(String filename)
 
 	//	Write out the core size to the file
 
-	std::sprintf(s_coresize,"%05ld",dumpCoresize);
+	std::sprintf(s_coresize,"%05d",dumpCoresize);
 	// if(fprintf(fd,"%05d",STORAGE) != 5) {
 	if(fd -> Write(&s_coresize,5) != 5) {
 		Application -> MessageBox(L"Error writing out core size.",

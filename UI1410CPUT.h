@@ -1,6 +1,8 @@
 //---------------------------------------------------------------------------
 #ifndef UI1410CPUTH
 #define UI1410CPUTH
+#include "UI1410DEBUG.h"
+
 
 /* 
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
@@ -114,8 +116,15 @@ private:
 public:
 
     TBusyDevice();                          //  Constructor.
-    void SetBusy(long time) { BusyTime = time ? (time+1) : 0; };
-    bool TestBusy() { return(BusyTime != 0); };
+	void SetBusy(long time) {
+		DEBUG("TBusyDevice: Busy time set to %ld",time);
+		BusyTime = time ? (time+1) : 0;
+	};
+	bool TestBusy() {
+		DEBUG("TBusyDevice: TestBusy, Busy time is %ld", BusyTime);
+		return(BusyTime != 0);
+	};
+
     static void BusyPass();             //  CLASS METHOD - pass the list
     static void Reset();                //  Resets list to all NOT busy
 };
@@ -318,7 +327,8 @@ public:
     BCD GateBCD(int i);		// Returns a single digit
     void Set(TWOOF5 digit,int index);	// Sets a digit
     void Set(long value);	// Sets whole register from binary (address mod)
-    void Reset();			// Resets the register to blanks
+	void Reset();			// Resets the register to blanks
+	long getValue();        // Return value as an integer for debugging
 
     void operator=(TAddressRegister &source);	// Assignment
 
