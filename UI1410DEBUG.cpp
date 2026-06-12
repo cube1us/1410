@@ -43,7 +43,7 @@ __fastcall TF1410Debug::TF1410Debug(TComponent* Owner)
 
 void TF1410Debug::DebugOut(char const *s)
 {
-    if(Debug -> Lines -> Capacity > 512) {
+    if(Debug -> Lines -> Capacity > 2048) {
         Debug -> Lines -> Delete(0);
     }
 	Debug -> Lines -> Add(s);
