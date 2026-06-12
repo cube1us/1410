@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -37,6 +37,9 @@
 #include "UI1410DEBUG.h"
 #include "UI1410INST.h"
 
+#define TAPEDEBUG 1
+#undef CHANNELDEBUG
+
 void T1410CPU::InstructionBranchCond()
 {
     int op_mod;
@@ -45,7 +48,7 @@ void T1410CPU::InstructionBranchCond()
     op_mod = Op_Mod_Reg -> Get().ToInt() & 0x3f;
     assert(!BranchLatch);
 
-    switch(op_mod) {
+	switch(op_mod) {
 
     case OP_MOD_SYMBOL_BLANK:
         BranchLatch = true;
@@ -58,14 +61,23 @@ void T1410CPU::InstructionBranchCond()
     case OP_MOD_SYMBOL_K:
         for(ch = 0; ch < MAXCHANNEL; ++ch) {
             if(Channel[ch] -> IsTapeIndicate()) {
-                BranchLatch = true;
-            }
-            Channel[ch] -> ResetTapeIndicate();
-        }
-        break;
+				BranchLatch = true;
+				// It looks like this also resets the channel condition
+				// status.  At least I am going to try that...
+				// TODO: The following can probably now be removed.
+				// Channel[ch] -> SetStatus(Channel[ch] -> GetStatus() &
+				//	(~ IOCHCONDITION));
+#ifdef TAPEDEBUG
+				DEBUG("T1410CPU IAR is %ld, BTI, Branch Latch is now %d",
+					CPU -> I_AR -> getValue(), BranchLatch);
+#endif
+			}
+			Channel[ch] -> ResetTapeIndicate();
+		}
+		break;
 
     case OP_MOD_SYMBOL_Q:
-        BranchLatch = InqReqLatch;
+		BranchLatch = InqReqLatch;
         break;
 
     case OP_MOD_SYMBOL_S:
@@ -76,7 +88,7 @@ void T1410CPU::InstructionBranchCond()
         BranchLatch = CompareBLTA -> State();
         break;
 
-    case OP_MOD_SYMBOL_U:
+	case OP_MOD_SYMBOL_U:
         BranchLatch = CompareBGTA -> State();
         break;
 
@@ -92,18 +104,22 @@ void T1410CPU::InstructionBranchCond()
         break;
 
     case OP_MOD_SYMBOL_Z:
-        if(Overflow -> State()) {
+		if(Overflow -> State()) {
             BranchLatch = true;
             Overflow -> Reset();
-        }
+		}
         break;
 
     case OP_MOD_SYMBOL_1:
-        BranchLatch = Channel[CHANNEL1] -> ChOverlap -> State();
+		BranchLatch = Channel[CHANNEL1] -> ChOverlap -> State();
+#ifdef CHANNELDEBUG
+		DEBUG("T1410CPU IAR is %ld, Branch on overlap CH 1, Branch Latch: %d",
+			CPU -> I_AR -> getValue(), BranchLatch);
+#endif
         break;
 
     case OP_MOD_SYMBOL_2:
-        if(MAXCHANNEL > 1) {
+		if(MAXCHANNEL > 1) {
             BranchLatch = Channel[CHANNEL2] -> ChOverlap -> State();
         }
         break;
@@ -170,7 +186,10 @@ void T1410CPU::InstructionBranchChannel(int ch) {
 
     //  See if we have a match -- if so, we will branch.
 
-    BranchLatch = (op_mod & Channel[ch] -> GetStatus());
+	BranchLatch = (op_mod & Channel[ch] -> GetStatus());
+
+	DEBUG("BranchChannel: IAR is %ld, op_mod is %d, Status is %d, BranchLatch now %d",
+		I_AR -> getValue(), op_mod, Channel[ch] -> GetStatus(), BranchLatch);
 
     //  If we branch, or if all bits tested, turn off Interlock,
     //  reset channel read/write status, and turn off the priority
