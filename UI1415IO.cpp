@@ -269,8 +269,11 @@ bool TFI1415IO::SetState(int s)
 
 void TFI1415IO::NextLine()
 {
+	DEBUG("TF1415IO: Console line: %ls",I1415IO -> Lines ->
+		Strings[I1415IO -> Lines -> Count - 1].c_str());
+
 	I1415IO -> Lines -> Add("");	// Placeholder for wordmarks
-    I1415IO -> Lines -> Add("");
+	I1415IO -> Lines -> Add("");
 
     CPU -> Display();
 }
@@ -312,7 +315,7 @@ bool TFI1415IO::DoWordMark()
     }
 
     if(I1415IO -> Lines -> Strings[last-1].Length() <=
-       I1415IO -> Lines -> Strings[last].Length() ) {
+	   I1415IO -> Lines -> Strings[last].Length() ) {
 	   	I1415IO -> Lines -> Strings[last-1] =
     	   	I1415IO -> Lines -> Strings[last-1] + "v";
         UnlockKeyboard();
