@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -60,7 +60,8 @@ void TTapeUnit::Init(int u) {
     highdensity = true;
 	filename = L"";
     record_number = 0;
-    BusyEntry -> SetBusy(0);                        //  Set not busy.
+	BusyEntry -> SetBusy(0);                        //  Set not busy.
+	endBusyTime = TDateTime::CurrentDateTime();     //  Set end busy time to now
 	return;
 }
 
@@ -84,7 +85,8 @@ void TTapeUnit::ResetFile() {
 //  Methods that interface to user interface buttons
 
 bool TTapeUnit::Reset() {
-    ready = false;
+	ready = false;
+	endBusyTime = TDateTime::CurrentDateTime();
     return(true);
 }
 
@@ -113,7 +115,7 @@ bool TTapeUnit::LoadRewind() {
         }
 
         catch(char *dummy) {
-            DEBUG("LoadRewind: Seek on failed on tape unit %d",unit);
+            DEBUG("TTapeUnit: LoadRewind: Seek on failed on tape unit %d",unit);
             ResetFile();
             return(false);
         }
@@ -138,7 +140,7 @@ bool TTapeUnit::LoadRewind() {
         }
 
         catch(EFOpenError &e) {
-            DEBUG("LoadRewind: open failed on tape unit %d",unit);
+            DEBUG("TTAPEUNIT: LoadRewind: open failed on tape unit %d",unit);
             DEBUG("%s",AnsiString(e.Message).c_str());
             ResetFile();
             return(false);
@@ -147,8 +149,9 @@ bool TTapeUnit::LoadRewind() {
 
     irg_read = modified = false;
     write_irg = true;
-    record_number = 0;
-    return(bot = loaded = true);
+	record_number = 0;
+	endBusyTime = TDateTime::CurrentDateTime();
+	return(bot = loaded = true);
 }
 
 //  Unload the tape (file)
@@ -191,7 +194,7 @@ bool TTapeUnit::Start() {
     }
 
     assert(fd != NULL);
-
+	endBusyTime = TDateTime::CurrentDateTime();
     return(ready = true);
 }
 
@@ -203,13 +206,36 @@ bool TTapeUnit::ChangeDensity() {
     return(true);
 }
 
+//  Temporary workaround method for tape drive busy becuase the
+//  BusyEntry stuff only works OK for initial overlap.
+
+bool TTapeUnit::IsTapeDriveBusy() {
+	bool result =  (CompareTime(endBusyTime, TDateTime::CurrentDateTime()) ==
+		GreaterThanValue);
+#ifdef TAPEDEBUG
+	DEBUG("TTapeUnit: IAR is %ld, IsTapeDriveBusy: busy flag: %d",
+		CPU -> I_AR -> getValue(), result);
+#endif
+	return(result);
+}
+
+void TTapeUnit::setEndBusyTime(int milliseconds) {
+	endBusyTime = IncMilliSecond(TDateTime::CurrentDateTime(), milliseconds);
+#ifdef TAPEDEBUG
+	DEBUG("TTapeUnit IAR is %ld, set busy for %d milliseconds.",
+		CPU -> I_AR -> getValue(), milliseconds);
+#endif
+}
+
 //  Methods that interface with the Tape Adapter Unit (TAU)
 
 bool TTapeUnit::Select(bool b) {
-    selected = b;
+	selected = b;
+
 #ifdef TAPEDEBUG
-    if(fd != NULL && !BusyEntry -> TestBusy()) {
-        DEBUG("TTapeUnit unit %d selected",unit);
+	if(fd != NULL && !BusyEntry -> TestBusy() && !IsTapeDriveBusy()) {
+		DEBUG("TTapeUnit IAR is %ld, unit %d selected",
+			CPU->I_AR -> getValue(),unit);
 		DEBUG("TTapeUnit Current file offset is %lld",fd -> Position);
     }
 #endif
@@ -221,12 +247,12 @@ bool TTapeUnit::Select(bool b) {
 bool TTapeUnit::Rewind() {
 
     if(!selected || !loaded || !ready) {            //  Must be ready to go...
-        DEBUG("TTapeUnit::Rewind: Unit %d not selected or not ready",unit);
+		DEBUG("TTapeUnit::Rewind: Unit %d not selected or not ready",unit);
         return(false);
     }
 
 #ifdef TAPEDEBUG
-    DEBUG("Rewind unit %d",unit);
+	DEBUG("TTapeUnit: IAR is %ld, Rewind unit %d",CPU->I_AR -> getValue(),unit);
 #endif
 
     assert(fd != NULL);
@@ -238,35 +264,35 @@ bool TTapeUnit::Rewind() {
         write_irg = modified = false;
     }
 
-    try {
-        fd -> Seek(0,soFromBeginning);
-    }
+	try {
+		fd -> Seek(0,soFromBeginning);
+	}
 
-    catch(char *dummy) {
-        DEBUG("Rewind: Seek failed, unit %d",unit);
-        ResetFile();
-        return(false);
-    }
+	catch(char *dummy) {
+		DEBUG("TTAPEUNIT: Rewind: Seek failed, unit %d",unit);
+		ResetFile();
+		return(false);
+	}
 
-    irg_read = modified = false;
-    write_irg = true;
-    BusyEntry -> SetBusy(5*record_number);            //  Act like we are busy
-    record_number = 0;
-    return(bot = true);
+	irg_read = modified = false;
+	write_irg = true;
+	BusyEntry -> SetBusy(5*record_number);            //  Act like we are busy
+	record_number = 0;
+	return(bot = true);
 }
 
 //  Rewind and unload the tape (close the file)
 
 bool TTapeUnit::RewindUnload() {
 
-    if(!Rewind()) {                                     //  If rewind fails...
-        ResetFile();
-        return(false);
-    }
+	if(!Rewind()) {                                     //  If rewind fails...
+		ResetFile();
+		return(false);
+	}
 
-    ResetFile();
-    tapeindicate = false;
-    return(true);
+	ResetFile();
+	tapeindicate = false;
+	return(true);
 }
 
 //  Skip and blank tape, does nothing for now (until we have measured tape)
@@ -274,14 +300,15 @@ bool TTapeUnit::RewindUnload() {
 bool TTapeUnit::Skip() {
 
 #ifdef TAPEDEBUG
-    DEBUG("Write IRG (Skip) unit %d",unit);
+	DEBUG("TTapeUnit: IAR is %ld, Write IRG (Skip) unit %d",
+		CPU->I_AR -> getValue(),unit);
 #endif
 
-    if(!selected || !loaded || !ready) {
-        return(false);
-    }
-    write_irg = true;
-    return(true);
+	if(!selected || !loaded || !ready) {
+		return(false);
+	}
+	write_irg = true;
+	return(true);
 }
 
 //  Space forward.  (d-character is "A" - not in my Principles of Operation!)
@@ -291,17 +318,17 @@ bool TTapeUnit::Skip() {
 
 int TTapeUnit::Space() {
 
-    int rc;
+	int rc;
 
 #ifdef TAPEDEBUG
-    DEBUG("Space unit %d",unit);
+	DEBUG("TTapeUnit: IAR is %ld, Space unit %d,",CPU->I_AR->getValue(),unit);
 #endif
 
-    while((rc = Read()) >= 0) {
-        //  Do nothing.
-    }
-    BusyEntry -> SetBusy(2);                    //  Must go busy for a while
-    return(rc);
+	while((rc = Read()) >= 0) {
+		//  Do nothing.
+	}
+	BusyEntry -> SetBusy(2);                    //  Must go busy for a while
+	return(rc);
 }
 
 //  Backspace.  This one is a pain.  To do it, we take two steps back, one
@@ -309,92 +336,99 @@ int TTapeUnit::Space() {
 
 bool TTapeUnit::Backspace() {
 
-    if(!selected || !ready || !loaded) {
-        DEBUG("TTapeUnit::Backspace: Unit %d not selected or not ready",unit);
-        return(false);
-    }
+	if(!selected || !ready || !loaded) {
+		DEBUG("TTapeUnit::Backspace: Unit %d not selected or not ready",unit);
+		return(false);
+	}
 
-    assert(fd != NULL);
+	assert(fd != NULL);
 
 #ifdef TAPEDEBUG
-	DEBUG("Backspace start: %lld",fd -> Position);
+	DEBUG("TTapeUnit: Backspace start: IAR is %ld, offset %lld, BOT is %d",
+		CPU->I_AR -> getValue(), fd -> Position, bot);
 #endif
 
-    if(bot) {                                           //  If at BOT, a NOP
-        record_number = 0;
-        return(true);
-    }
-
-    BusyEntry -> SetBusy(2);                            //  If not a BOT, go busy
-
-    //  If we just ended a record, write out its IRG, then back up before it.
-
-    if(modified && write_irg) {
-        if(!Write(0)) {
-            ResetFile();
-            return(false);
-        }
-        modified = write_irg = irg_read = false;
-
-        try {
-            fd -> Seek(-1,soFromCurrent);
-        }
-
-        catch(char *dummy) {
-            DEBUG("Backspace: Seek over EOR failed on unit %d",unit);
-            ResetFile();
-            return(false);
-        }
-
-    }
-
-    //  Now, go into the two steps back, one step forward routine.
-
-    while(true) {                                       //  Start the dance...
-
-        //  Seek back 2 characters
-
-        try {
-            fd -> Seek(-2,soFromCurrent);
-        }
-
-        catch(char *dummy) {
-            DEBUG("Backspace: Seek failed on unit %d",unit);
-            ResetFile();
-            return(false);
-        }
-
-        //  If beginning of file, done! (special case)
-
-        if(fd -> Position == 0) {
-            irg_read = false;
-            bot = write_irg = true;
-            record_number = 0;
+	if(bot) {                                           //  If at BOT, a NOP
+		record_number = 0;
 #ifdef TAPEDEBUG
-            DEBUG("Backspace end at BOT");
+		DEBUG("TTapeUnit: Backspace at BOT is a NOP");
 #endif
-            return(true);
-        }
+		return(true);
+	}
 
-        //  Read forward 1 character.  Quit on error or EOF
+	BusyEntry -> SetBusy(2);        					// Busy if not at BOT
+	setEndBusyTime(100);
 
-        if(fd -> Read(&tape_buffer,1) != 1) {
-            DEBUG("Backspace: Read failed: unexpected eof on unit %d",unit);
-            return(false);
-        }
+	//  If we just ended a record, write out its IRG, then back up before it.
 
-        //  If we find an IRG bit on, we are done!  Have to leave the IRG
-        //  bit on the character, though.
+	if(modified && write_irg) {
+		if(!Write(0)) {
+			ResetFile();
+			return(false);
+		}
+		modified = write_irg = irg_read = false;
 
-        if(tape_buffer & TAPE_IRG) {
-            irg_read = write_irg = true;
-            --record_number;
+		try {
+			fd -> Seek(-1,soFromCurrent);
+		}
+
+		catch(char *dummy) {
+			DEBUG("TTapeUnit: Backspace: Seek over EOR failed on unit %d",unit);
+			ResetFile();
+			return(false);
+		}
+
+	}
+
+	//  Now, go into the two steps back, one step forward routine.
+
+	while(true) {                                       //  Start the dance...
+
+		//  Seek back 2 characters
+
+		try {
+			fd -> Seek(-2,soFromCurrent);
+		}
+
+		catch(char *dummy) {
+			DEBUG("TTapeUnit: Backspace: Seek failed on unit %d",unit);
+			ResetFile();
+			return(false);
+		}
+
+		//  If beginning of file, done! (special case)
+
+		if(fd -> Position == 0) {
+			irg_read = false;
+			bot = write_irg = true;
+			record_number = 0;
 #ifdef TAPEDEBUG
-			DEBUG("Backspace end: %lld",fd -> Position);
+			DEBUG("TTapeUnit: IAR is %ld, Backspace end at BOT",
+				CPU -> I_AR -> getValue());
 #endif
-            return(true);
-        }
-    }
+			return(true);
+		}
+
+		//  Read forward 1 character.  Quit on error or EOF
+
+		if(fd -> Read(&tape_buffer,1) != 1) {
+			DEBUG("TTapeUnit: Backspace: Read failed: unexpected eof on unit %d",
+				unit);
+			return(false);
+		}
+
+		//  If we find an IRG bit on, we are done!  Have to leave the IRG
+		//  bit on the character, though.
+
+		if(tape_buffer & TAPE_IRG) {
+			irg_read = write_irg = true;
+			--record_number;
+#ifdef TAPEDEBUG
+			DEBUG("TTapeUnit: Backspace end at offset: %lld",fd -> Position);
+#endif
+			return(true);
+		}
+	}
 }
 
 //  Method to write a character.  Note that by this time any cute stuff
@@ -404,71 +438,73 @@ bool TTapeUnit::Backspace() {
 
 bool TTapeUnit::Write(int c) {
 
-    if(!loaded || !ready || !selected || fd == NULL) {
-        DEBUG("TapeUnit::Write: Unit %d not ready or selected",unit);
-        return(false);
-    }
+	if(!loaded || !ready || !selected || fd == NULL) {
+		DEBUG("TTapeUnit::Write: Unit %d not ready or selected",unit);
+		return(false);
+	}
 
-    if(fileprotect) {
-        DEBUG("TapeUnit::Write: Attempt to write when file protected, unit %d",
-            unit);
-        return(false);
-    }
+	if(fileprotect) {
+		DEBUG("TTapeUnit::Write: Attempt to write when file protected, unit %d",
+			unit);
+		return(false);
+	}
 
-    //  If we have an irg left over from a previous read, back up over it.
+	//  If we have an irg left over from a previous read, back up over it.
 
-    if(irg_read) {
-        try {
-			DEBUG("Write seeking back over EOR from: %lld",fd -> Position);
-            fd -> Seek(-1,soFromCurrent);
-			DEBUG("Write seeking back over EOR to: %lld",fd -> Position);
-            irg_read = false;
-            write_irg = modified = true;           //  Set modified to write IRG
-        }
+	if(irg_read) {
+		try {
+			DEBUG("TTapeUnit: Write seeking back over EOR from: %lld",
+				fd -> Position);
+			fd -> Seek(-1,soFromCurrent);
+			DEBUG("TTapeUnit: Write seeking back over EOR to: %lld",
+				fd -> Position);
+			irg_read = false;
+			write_irg = modified = true;           //  Set modified to write IRG
+		}
 
-        catch(char *dummy) {
-            DEBUG("Write: Seek over EOR failed on unit %d",unit);
-            ResetFile();
-            return(false);
-        }
-    }
+		catch(char *dummy) {
+			DEBUG("TTapeUnit: Write: Seek over EOR failed on unit %d",unit);
+			ResetFile();
+			return(false);
+		}
+	}
 
-    //  If we have an IRG left to do from a previous write,
-    //  or, if the last operation was a read, set the IRG bit.
+	//  If we have an IRG left to do from a previous write,
+	//  or, if the last operation was a read, set the IRG bit.
 
-    if(write_irg) {
-        c |= TAPE_IRG;
-    }
+	if(write_irg) {
+		c |= TAPE_IRG;
+	}
 
 
-    if(fd -> Write(&c,1) != 1) {
-        DEBUG("TapeUnit::Write: File I/O error writing on unit %d",unit);
-        ResetFile();
-        tapeindicate = true;
-        return(false);
-    }
+	if(fd -> Write(&c,1) != 1) {
+		DEBUG("TTapeUnit: Write: File I/O error writing on unit %d",unit);
+		ResetFile();
+		tapeindicate = true;
+		return(false);
+	}
 
-    irg_read = write_irg = false;
+	irg_read = write_irg = false;
 
-    return(true);
+	return(true);
 }
 
 //  Mark end of record.  Called at the end of a transfer by the TAU.
 //  All this does is set the IRG flag for the start of the next record.
 
 void TTapeUnit::WriteIRG() {
-    write_irg = modified = true;
-    bot = irg_read = false;
-    ++record_number;
+	write_irg = modified = true;
+	bot = irg_read = false;
+	++record_number;
 
 #ifdef TAPEDEBUG
-    DEBUG("TTapeUnit::WriteIRG unit %d",unit);
-    if(fd != NULL) {
+	DEBUG("TTapeUnit: IAR is %ld, WriteIRG unit %d",CPU->I_AR->getValue(),unit);
+	if(fd != NULL) {
 		DEBUG("TTapeUnit Current file position is %lld",fd -> Position);
-    }
+	}
 #endif
 
-    return;
+	return;
 }
 
 //  Write tape mark.  Just calls write to do the dirty work...
@@ -481,21 +517,21 @@ bool TTapeUnit::WriteTM() {
     ++record_number;
 
 #ifdef TAPEDEBUG
-    DEBUG("Write TM %d",unit);
+	DEBUG("TTapeUnit: IAR is %ld, Write TM %d",CPU->I_AR -> getValue(),unit);
 #endif
 
 	if(!Write((unsigned int)(TAPE_TM | TAPE_IRG))) {
 		return(false);
-    }
-    irg_read = modified = bot = false;
-    status = Write(TAPE_TM);
-    write_irg = modified = true;
+	}
+	irg_read = modified = bot = false;
+	status = Write(TAPE_TM);
+	write_irg = modified = true;
 
 #ifdef TAPEDEBUG
-	DEBUG("Write TM end: %lld",fd -> Position);
+	DEBUG("TTapeUnit: Write TM end, offset: %lld",fd -> Position);
 #endif
 
-    BusyEntry -> SetBusy(2);                       //  Go busy
+    BusyEntry -> SetBusy(10);                       //  Go busy
 
     return(status);
 }
@@ -507,12 +543,13 @@ int TTapeUnit::Read() {
     int rc;
 
     if(!loaded || !ready || !selected || fd == NULL) {
-        DEBUG("TapeUnit::Read: Unit not ready or selected: %d",unit);
-        return(TAPEUNITNOTREADY);
-    }
+		DEBUG("TTapeUnit: IAR is %ld, Read: Unit not ready or selected: %d",
+			CPU -> I_AR -> getValue(), unit);
+		return(TAPEUNITNOTREADY);
+	}
 
-    //  Read a character, unless the last read resulted in an IRG, in
-    //  which case it is already in the buffer.
+	//  Read a character, unless the last read resulted in an IRG, in
+	//  which case it is already in the buffer.
     //  Interesting statuses are negative, just bubble them on up.
 
     if(!irg_read) {
@@ -541,11 +578,13 @@ int TTapeUnit::Read() {
 
     if(tape_buffer & TAPE_IRG) {
 #ifdef TAPEDEBUG
-        DEBUG("TTapeUnit::Read: Found IRG character at %lld", fd -> Position);
+		DEBUG("TTapeUnit: IAR is %ld, Read: Found IRG character at %lld",
+			CPU->I_AR -> getValue(), fd -> Position);
 #endif
         irg_read = true;
         bot = false;
-        ++record_number;
+		++record_number;
+		// This is where we can set a busy entry...
         return(TAPEUNITIRG);
     }
 
@@ -569,10 +608,10 @@ int TTapeUnit::ReadNextChar() {
     write_irg = true;                           //  Next write must write IRG
 
     if(fd -> Read(&c,1) != 1) {
-		DEBUG("TapeUnit::ReadNextChar: Error or EOF in Read, unit %d",unit);
+		DEBUG("TapeUnit: IAR is %ld, ReadNextChar: Error or EOF in Read unit %d",
+			CPU -> I_AR -> getValue() ,unit);
         return(TAPE_TM | TAPE_IRG);
     }
     return(c);
 }
-
 

@@ -3,9 +3,9 @@
 #define UITAPEUNITH
 //---------------------------------------------------------------------------
 
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
- *  
+ *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, either version 3 of the License, or
@@ -17,7 +17,7 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *  (file COPYING.txt) along with this program.  
+ *  (file COPYING.txt) along with this program.
  *  If not, see <https://www.gnu.org/licenses/>.
 */
 
@@ -30,6 +30,8 @@
 
 #define TAPE_IRG        0x80
 #define TAPE_TM         0x0f
+
+#include <System.DateUtils.hpp>
 
 class TTapeUnit : public TObject {
 
@@ -55,7 +57,13 @@ protected:
     bool write_irg;                                 //  Write IRG on next write
     bool modified;
 
-    TBusyDevice *BusyEntry;
+	TBusyDevice *BusyEntry;
+
+	//  Stuff for handling  tape drive busy stuff until I can think of a
+	//  better way.  The existing BusyEntry stuff does not work well.
+
+	TDateTime endBusyTime;
+
 
 private:
 
@@ -74,9 +82,11 @@ public:
     inline bool HighDensity() { return highdensity; }
     inline String GetFileName() { return filename; }
     inline bool IsLoaded() { return loaded; }
-    inline bool IsBusy() { return BusyEntry -> TestBusy(); }
+	inline bool IsBusy() {
+		return BusyEntry -> TestBusy() ||
+		IsTapeDriveBusy(); }
     TBusyDevice *GetBusyDevice() { return BusyEntry; }
-    inline bool IsAtBot() { return bot; }
+	inline bool IsAtBot() { return bot; }
     inline int GetRecordNumber() { return record_number; }
 
     //  Interface functions for the User Interface buttons
@@ -103,7 +113,14 @@ public:
     int Space();                                    //  Space fwd 1 record
 
     int Read();                                     //  Returns char or -value
-    bool Write(int c);                             //  Write file character
+	bool Write(int c);                              //  Write file character
+
+	//  This is part of a temporary workaround because the BusyEntry stuff
+	//  only works OK for overlapped instructions.
+
+	bool IsTapeDriveBusy();
+    void setEndBusyTime(int milliseconds);
+
 };
 
 #endif
