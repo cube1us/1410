@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -45,6 +45,8 @@
 //  for the device number ("U").  This constructor automatically adds the
 //  ODD PARITY designation ("B")!
 
+#define TAUDEBUG 1
+
 TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel) :
     T1410IODevice(devicenum,Channel) {
 
@@ -61,14 +63,16 @@ TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel) :
         Unit[i] = new TTapeUnit(i);
     }
 
-    TapeUnit = NULL;
-    tapestatus = 0;
+	TapeUnit = NULL;
+	tapestatus = 0;
     chars_transferred = 0;
     tape_parity_table = parity_table;
 
     //  Create the odd parity device now...
 
-    Channel -> AddIODevice(this,BCD(BCD::BCDConvert('B')).To6Bit());
+	Channel -> AddIODevice(this,BCD(BCD::BCDConvert('B')).To6Bit());
+
+	minimumOverlap = 25;        // Minimum overlap cycles at start
 }
 
 //  Select.  If some other unit is selected, it gets deslected.
@@ -76,7 +80,7 @@ TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel) :
 
 int TTapeTAU::Select() {
 
-    int u;
+	int u;
 
     if(TapeUnit != NULL) {
         TapeUnit -> Select(false);
@@ -279,13 +283,14 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
 
     d = opmod.To6Bit();
 
-    if(TapeUnit == NULL) {
+	if(TapeUnit == NULL) {
         tapestatus |= IOCHNOTREADY;
         Channel -> ExtEndofTransfer = true;
         return;
     }
 
-    DEBUG("TTapeTAU: Unit operation %d",d);
+	DEBUG("TTapeTAU: IAR is %ld, Unit operation %d (%c)",
+		CPU -> I_AR -> getValue(), d, bcd_ascii[d]);
     
     switch(d) {
 
@@ -293,7 +298,7 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
         if(!TapeUnit -> Backspace()) {
             tapestatus |= IOCHNOTREADY;
         }
-        //  tape indicate does NOT cause CONDITION in backspace operation!
+		//  tape indicate does NOT cause CONDITION in backspace operation!
         break;
 
     case UNIT_SKIP:
@@ -309,7 +314,7 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
         break;
 
     case UNIT_REWIND_UNLOAD:
-        if(!TapeUnit -> Unload()) {
+		if(!TapeUnit -> Unload()) {
             tapestatus |= IOCHNOTREADY;
         }
         break;
@@ -327,8 +332,8 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
     case UNIT_SPACE:
         rc = TapeUnit -> Space();
         switch(rc) {
-        case TAPEUNITEOF:
-            tapestatus |= IOCHCONDITION;
+		case TAPEUNITEOF:
+			// tapestatus |= IOCHCONDITION;
             break;
         case TAPEUNITNOTREADY:
             tapestatus |= IOCHNOTREADY;
@@ -348,14 +353,14 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
 
     FI729 -> Display();
 
-    //  Possibly set up for forlapped operation.  This only affects WTM
+    //  Possibly set up for overlapped operation.  This only affects WTM
 
     Channel -> UnitControlOverlapBusy = NULL;
     if(d != UNIT_WTM || Channel -> ChNotOverlap -> State()) {
         Channel -> ExtEndofTransfer = true;
     }
     else {
-        Channel -> UnitControlOverlapBusy = TapeUnit -> GetBusyDevice();
+		Channel -> UnitControlOverlapBusy = TapeUnit -> GetBusyDevice();
     }
 
     return;
@@ -385,9 +390,9 @@ bool TTapeTAU::DoOutputWrite(char c) {
         c ^= BITC;
     }
 
-    //  Even parity blanks would have no bits.  The tape drive couldn't do
+	//  Even parity blanks would have no bits.  The tape drive couldn't do
     //  that, so it gets changed to C+A.  C+A turns back to blank when it
-    //  is read back in.
+	//  is read back in.
 
     if(c == 0) {
         assert(wanted_parity == 0);
@@ -405,22 +410,26 @@ bool TTapeTAU::DoOutputWrite(char c) {
 int TTapeTAU::DoInputRead() {
 
     int c;
-    bool wanted_parity;
+	bool wanted_parity;
 
-    c = TapeUnit -> Read();
+	c = TapeUnit -> Read();
+	if(TapeUnit -> TapeIndicate()) {
+		tapestatus |= IOCHCONDITION;
+	}
 
-    if(c < 0) {
-        Channel -> ExtEndofTransfer = true;
-        if(c == TAPEUNITNOTREADY  || c == TAPEUNITERROR) {
-            tapestatus |= IOCHNOTREADY;
-            return(c);
-        }
-        else if(c == TAPEUNITEOF) {
-            tapestatus |= IOCHCONDITION;
-            c = BCD_TM;                     //  Continue on with parity check
-        }
-        else {
-            return(c);
+
+	if(c < 0) {
+		Channel -> ExtEndofTransfer = true;
+		if(c == TAPEUNITNOTREADY  || c == TAPEUNITERROR) {
+			tapestatus |= IOCHNOTREADY;
+			return(c);
+		}
+		else if(c == TAPEUNITEOF) {
+			tapestatus |= IOCHCONDITION;
+			c = BCD_TM;                     //  Continue on with parity check
+		}
+		else {
+			return(c);
         }
     }
 
@@ -448,17 +457,30 @@ int TTapeTAU::StatusSample() {
         if(TapeUnit == NULL) {
             tapestatus |= IOCHNOTREADY;
         }
-        else {
-            DEBUG("TAU Initiating WriteIRG");
-            TapeUnit -> WriteIRG();
-        }
-    }
+		else {
+#ifdef TAUDEBUG
+			DEBUG("TTapeTAU: IAR is %ld, Initiating WriteIRG",
+				CPU -> I_AR -> getValue());
+#endif
+			TapeUnit -> WriteIRG();
+		}
+	}
 
-    if(TapeUnit != NULL &&
-       ((tapestatus & IOCHCONDITION) || TapeUnit -> TapeIndicate()) ) {
-        tapestatus |= IOCHCONDITION;
+	if(TapeUnit != NULL &&
+	   ((tapestatus & IOCHCONDITION) || TapeUnit -> TapeIndicate()) ) {
+#ifdef TAUDEBUG
+		DEBUG("TTapeTAU: IAR is %ld, setting Condition/Tape Indicate.",
+			CPU -> I_AR -> getValue());
+#endif
+		// TapeIndicate by itself does NOT set IOCHCONDITION.
+		// tapestatus |= IOCHCONDITION;
         TapeUnit -> ResetIndicate();
-        Channel -> SetTapeIndicate();
-    }
-    return(Channel -> GetStatus() | tapestatus);
+		Channel -> SetTapeIndicate();
+	}
+
+#ifdef TAUDEBUG
+	DEBUG("TTapeTAU: IAR is %ld, Channel status is %0x tape status is %0x",
+		CPU -> I_AR -> getValue(), Channel -> GetStatus(), tapestatus);
+#endif
+	return(Channel -> GetStatus() | tapestatus);
 }
