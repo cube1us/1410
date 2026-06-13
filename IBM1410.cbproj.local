@@ -1,9 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <BorlandProject>
 	<Transactions>
-    <Transaction>2019/11/23 09:22:28.000.103,D:\Users\jay\EmbarcaderoStudioProjects\Project1.cbproj=D:\Users\jay\EmbarcaderoStudioProjects\IBM1410.cbproj</Transaction>
     <Transaction>2019/11/23 09:22:28.000.100,D:\Users\jay\EmbarcaderoStudioProjects\Project1PCH1.h=D:\Users\jay\EmbarcaderoStudioProjects\IBM1410PCH1.h</Transaction>
+    <Transaction>2019/11/23 09:22:28.000.103,D:\Users\jay\EmbarcaderoStudioProjects\Project1.cbproj=D:\Users\jay\EmbarcaderoStudioProjects\IBM1410.cbproj</Transaction>
     <Transaction>2019/11/23 09:23:22.000.580,D:\Users\jay\EmbarcaderoStudioProjects\IBM1410.cbproj=D:\Users\jay\EmbarcaderoStudioProjects\1410\IBM1410.cbproj</Transaction>
+    <Transaction>2026/06/13 13:06:19.000.065,=D:\Users\jay\EmbarcaderoStudioProjects\1410\Unit1.cpp</Transaction>
+    <Transaction>2026/06/13 13:14:55.000.504,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.h=D:\Users\jay\EmbarcaderoStudioProjects\1410\Unit1.h</Transaction>
+    <Transaction>2026/06/13 13:14:55.000.504,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.cpp=D:\Users\jay\EmbarcaderoStudioProjects\1410\Unit1.cpp</Transaction>
+    <Transaction>2026/06/13 13:14:55.000.504,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.dfm=D:\Users\jay\EmbarcaderoStudioProjects\1410\Unit1.dfm</Transaction>
+    <Transaction>2026/06/13 16:18:39.000.735,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.dfm=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.dfm</Transaction>
+    <Transaction>2026/06/13 16:18:39.000.735,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.h=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.h</Transaction>
+    <Transaction>2026/06/13 16:18:39.000.735,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.cpp=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stacker.cpp</Transaction>
+    <Transaction>2026/06/13 16:18:57.000.831,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402STACKER.dfm=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.dfm</Transaction>
+    <Transaction>2026/06/13 16:18:57.000.831,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402STACKER.h=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.h</Transaction>
+    <Transaction>2026/06/13 16:18:57.000.831,D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402STACKER.cpp=D:\Users\jay\EmbarcaderoStudioProjects\1410\UI1402Stackerx.cpp</Transaction>
   </Transactions>
 	<ProjectSortOrder AutoSort="0" SortType="0">
     <File Path="IBM1410.cpp"/>
@@ -92,5 +102,9 @@
     <File Path="UITAPEUNIT.cpp"/>
     <File Path="UITAPEUNIT.cpp"/>
     <File Path="UITAPEUNIT.h"/>
+    <File Path="UI1402STACKER.cpp"/>
+    <File Path="UI1402STACKER.cpp"/>
+    <File Path="UI1402STACKER.dfm"/>
+    <File Path="UI1402STACKER.h"/>
   </ProjectSortOrder>
 </BorlandProject>
