@@ -30,6 +30,7 @@
 #include "UIREADER.h"
 #include "UIPUNCH.h"
 #include "UI1402.h"
+#include "UI1402Stacker.h"
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
 
@@ -45,8 +46,8 @@ __fastcall TFI1402::TFI1402(TComponent* Owner)
     Width = 632;
     Left = 930;
     Top = 300;
-    Height = 164;
-   	// WindowState = wsMinimized;
+    Height = 220;
+	// WindowState = wsMinimized;
     current_hopper = 0;
     Channel = NULL;
 }
@@ -80,7 +81,7 @@ void TFI1402::SetReaderReady(bool flag) {
 	// LightReaderReady -> Enabled = flag;
 	LightReaderReady -> Font -> Color = flag ? clGreen : lampBGColor;
     ReaderStart -> Enabled = !flag;
-    ReaderStop -> Enabled = flag;
+	ReaderStop -> Enabled = flag;
 }
 
 //  And another to set or reset the Punch Ready light
@@ -98,7 +99,7 @@ void __fastcall TFI1402::ReaderStartClick(TObject *Sender)
     //  The following would appear to always be true?
     if(LightReaderStop -> Font -> Color != lampBGColor) {
 		return;
-    }
+	}
     if(ReaderIODevice -> DoStart()) {
         SetReaderReady(true);
     }
@@ -158,7 +159,20 @@ void TFI1402::Display() {
 	assert(current_hopper >= 0 && current_hopper <= 4);
 	swprintf(count_string,sizeof(count_string)/sizeof(count_string[0]),L"%d",
 		Channel -> Hopper[current_hopper] -> getCount());
-    HopperCount -> SetTextBuf(count_string);
+	HopperCount -> SetTextBuf(count_string);
+
+	//  New style - update the button counters
+
+	reader0StackerButton -> Caption = Format("0: %.6d",
+		Channel -> Hopper[0] -> getCount());
+	reader1StackerButton -> Caption = Format("1: %.6d",
+		Channel -> Hopper[1] -> getCount());
+	middleStackerButton -> Caption = Format("8/2: %.6d",
+		Channel -> Hopper[2] -> getCount());
+	punch4StackerButton -> Caption = Format("4: %.6d",
+		Channel -> Hopper[3] -> getCount());
+	punch0StackerButton -> Caption = Format("0: %.6d",
+		Channel -> Hopper[4] -> getCount());
 }
 
 
@@ -200,6 +214,47 @@ void __fastcall TFI1402::PunchStopClick(TObject *Sender)
         PunchStart -> Enabled = true;
         PunchStop -> Enabled = false;
     }
+}
+//---------------------------------------------------------------------------
+
+
+void __fastcall TFI1402::punch0StackerButtonClick(TObject *Sender)
+{
+	TUI1402StackerForm* form = new TUI1402StackerForm(this);
+	form ->setHopper(Channel -> Hopper[HOPPER_P0]);
+    form -> Caption = "1402 Punch 0 Stacker";
+	form -> Display();
+	form->ShowModal();
+	delete form;
+
+	Display();
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI1402::testButtonClick(TObject *Sender)
+{
+	std::string s =
+		"Test Card Image ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 @#$%+-()*";
+	TCard *card = new TCard();
+
+	std::copy(s.begin(), s.end(), card -> image);
+	card -> image[s.length()] = '\0';
+
+	card -> SelectStacker(Channel -> Hopper[HOPPER_R2]);
+	card -> Stack();
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI1402::middleStackerButtonClick(TObject *Sender)
+{
+	TUI1402StackerForm* form = new TUI1402StackerForm(this);
+	form -> setHopper(Channel -> Hopper[HOPPER_R2]);
+    form -> Caption = "1402 8/2 Stacker";
+    form -> Display();
+	form->ShowModal();
+	delete form;
+
+    Display();
 }
 //---------------------------------------------------------------------------
 

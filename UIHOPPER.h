@@ -52,13 +52,16 @@ class THopper: public TObject {
 
 private:
 
-    int Count;                                          //  Count of cards
-    String Filename;                                    //  Corresponding file
-    TFileStream *fd;                                    //  File to write to
+	int Count;                                          //  Count of cards
+	const int MAXCOUNT = 10000;                         //  Max cards
+	String Filename;                                    //  Corresponding file
+	TFileStream *fd;                                    //  File to write to
+	TStringList *cardList;
+	String shortName;                                   //  Name for Button
 
 public:
 
-    THopper();                                          //  Constructor
+    THopper(String shortName);                          //  Constructor
 
     inline void resetCount() { Count = 0; }
     inline void incCount() { ++Count; }
@@ -67,7 +70,9 @@ public:
 	bool setFilename(String s);
 	String getFilename() { return Filename; }
 
-    bool Stack(TCard *card);
+	TStringList *getCardList() { return cardList; }
+
+	bool Stack(TCard *card);
 };
 
 #endif

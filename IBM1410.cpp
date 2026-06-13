@@ -21,16 +21,17 @@
 #pragma hdrstop
 #include <tchar.h>
 //---------------------------------------------------------------------------
-USEFORM("UERROR.cpp", FError);
-USEFORM("UI729TAPE.cpp", FI729);
-USEFORM("UI1402.cpp", FI1402);
-USEFORM("UI1403.cpp", FI1403);
-USEFORM("UI1410DEBUG.cpp", F1410Debug);
-USEFORM("UI1410PWR.cpp", FI1410PWR);
 USEFORM("UI1415CE.cpp", FI1415CE);
 USEFORM("UI1415IO.cpp", FI1415IO);
 USEFORM("UI1415L.cpp", F1415L);
+USEFORM("UI1410PWR.cpp", FI1410PWR);
+USEFORM("UI729TAPE.cpp", FI729);
+USEFORM("UI1402.cpp", FI1402);
+USEFORM("UI1403.cpp", FI1403);
 USEFORM("UI14101.cpp", FI14101);
+USEFORM("UERROR.cpp", FError);
+USEFORM("UI1410DEBUG.cpp", F1410Debug);
+USEFORM("UI1402STACKER.cpp", UI1402StackerForm);
 //---------------------------------------------------------------------------
 #include <dir.h>
 #include <stdio.h>
@@ -61,12 +62,6 @@ int WINAPI _tWinMain(HINSTANCE, HINSTANCE, LPTSTR, int)
 		Application->CreateForm(__classid(TFI1403), &FI1403);
 		Application->CreateForm(__classid(TFI1402), &FI1402);
 		Application->CreateForm(__classid(TFError), &FError);
-		// Application->CreateForm(__classid(TFI729), &FI729);
-		// Application->CreateForm(__classid(TFI1402), &FI1402);
-		// Application->CreateForm(__classid(TF1410Debug), &F1410Debug);
-		// Application->CreateForm(__classid(TFI1415IO), &FI1415IO);
-		// Application->CreateForm(__classid(TF1415L), &F1415L);
-		// Application->CreateForm(__classid(TFI14101), &FI14101);
 		Init1410();
 
 		Application->Run();

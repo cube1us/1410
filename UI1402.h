@@ -55,6 +55,12 @@ __published:	// IDE-managed Components
     TUpDown *HopperSelect;
     TLabel *HopperNumber;
     TLabel *HopperCount;
+	TButton *punch0StackerButton;
+	TButton *punch4StackerButton;
+	TButton *middleStackerButton;
+	TButton *reader1StackerButton;
+	TButton *reader0StackerButton;
+	TButton *testButton;
     void __fastcall ReaderStartClick(TObject *Sender);
     void __fastcall ReaderStopClick(TObject *Sender);
     void __fastcall EOFButtonClick(TObject *Sender);
@@ -64,6 +70,9 @@ __published:	// IDE-managed Components
     void __fastcall HopperLoadButtonClick(TObject *Sender);
     void __fastcall PunchStartClick(TObject *Sender);
     void __fastcall PunchStopClick(TObject *Sender);
+	void __fastcall punch0StackerButtonClick(TObject *Sender);
+	void __fastcall testButtonClick(TObject *Sender);
+	void __fastcall middleStackerButtonClick(TObject *Sender);
 private:	// User declarations
     int current_hopper;
 

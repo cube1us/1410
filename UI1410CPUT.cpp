@@ -1399,11 +1399,11 @@ T1410CPU::T1410CPU()
     FI1403 -> PrinterIODevice =
 		new T1403Printer(PRINTER_IO_DEVICE, CPU -> Channel[CHANNEL1]);
 
-    CPU -> Channel[CHANNEL1] -> Hopper[0] = new THopper();
-    CPU -> Channel[CHANNEL1] -> Hopper[1] = new THopper();
-    CPU -> Channel[CHANNEL1] -> Hopper[2] = new THopper();
-    CPU -> Channel[CHANNEL1] -> Hopper[3] = new THopper();
-    CPU -> Channel[CHANNEL1] -> Hopper[4] = new THopper();
+	CPU -> Channel[CHANNEL1] -> Hopper[0] = new THopper("0");
+	CPU -> Channel[CHANNEL1] -> Hopper[1] = new THopper("1");
+	CPU -> Channel[CHANNEL1] -> Hopper[2] = new THopper("2/8");
+	CPU -> Channel[CHANNEL1] -> Hopper[3] = new THopper("0");
+    CPU -> Channel[CHANNEL1] -> Hopper[4] = new THopper("4");
 
     FI1402 -> ReaderIODevice =
         new TCardReader(READER_IO_DEVICE, CPU -> Channel[CHANNEL1]);

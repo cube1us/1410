@@ -1,4 +1,4 @@
-/* 
+/*
  *  COPYRIGHT 1998, 1999, 2000, 2019 Jay R. Jaeger
  *  
  *  This program is free software: you can redistribute it and/or modify
@@ -55,11 +55,13 @@ void TCard::SelectStacker(THopper *h) {
 
 //  Constructor
 
-THopper::THopper() {
+THopper::THopper(String shortName) {
 
-    Count = 0;
-    fd = NULL;
+	Count = 0;
+	fd = NULL;
 	Filename = L"";
+	cardList = new TStringList();
+	this -> shortName = shortName;
 }
 
 //  Method to stack a card
@@ -70,33 +72,38 @@ bool THopper::Stack(TCard *card) {
     char temp[83];
 
     incCount();
-    if(fd == NULL) {
-        FI1402 -> Display();
+	memcpy(temp,card->image,80);
+
+	//  Remove trailing blanks, and stick on CRLF
+
+	for(cp = temp+79; cp >= temp && *cp == ' '; --cp) {
+	}
+	*++cp = '\r';
+	*++cp = '\n';
+	*++cp = '\0';
+
+	cardList -> Add(temp);
+	DEBUG("THopper %ls card added: %s, count is %d",
+		shortName.c_str(), temp, cardList -> Count);
+
+	FI1402 -> Display();
+
+	if(fd == NULL) {
         return(true);
     }
-    memcpy(temp,card->image,80);
 
-    //  Remove trailing blanks, and stick on CRLF
+	try {
+		fd -> WriteBuffer(temp,strlen(temp));
+	}
+	catch(EWriteError &e) {
+		delete fd;
+		fd = NULL;
+		resetCount();
+		DEBUG("THopper::Stack Write Error. Closing file.");
+		return(false);
+	}
 
-    for(cp = temp+79; cp >= temp && *cp == ' '; --cp) {
-    }
-    *++cp = '\r';
-    *++cp = '\n';
-    *++cp = '\0';
-
-    try {
-        fd -> WriteBuffer(temp,strlen(temp));
-    }
-    catch(EWriteError &e) {
-        delete fd;
-        fd = NULL;
-        resetCount();
-        DEBUG("THopper::Stack Write Error. Closing file.");
-        return(false);
-    }
-
-    FI1402 -> Display();
-    return(true);
+	return(true);
 }
 
 //  Method to associate (and open) a file with a hopper...
