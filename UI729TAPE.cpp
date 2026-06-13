@@ -46,10 +46,10 @@ __fastcall TFI729::TFI729(TComponent* Owner)
 {
     int i;
 
-    Height = 215;
-	Width = 400;
+	Height = 210;
+	Width = 500;
 	Left = 930;
-    Top = 470;
+    Top = 523;
 
   	// WindowState = wsMinimized;
 
