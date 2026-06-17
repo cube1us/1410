@@ -249,12 +249,51 @@ void __fastcall TFI1402::middleStackerButtonClick(TObject *Sender)
 {
 	TUI1402StackerForm* form = new TUI1402StackerForm(this);
 	form -> setHopper(Channel -> Hopper[HOPPER_R2]);
-    form -> Caption = "1402 8/2 Stacker";
-    form -> Display();
+	form -> Caption = "1402 8/2 Stacker";
+	form -> Display();
 	form->ShowModal();
 	delete form;
 
-    Display();
+	Display();
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI1402::punch4StackerButtonClick(TObject *Sender)
+{
+	TUI1402StackerForm* form = new TUI1402StackerForm(this);
+	form -> setHopper(Channel -> Hopper[HOPPER_P4]);
+	form -> Caption = "1402 Punch 4 Stacker";
+	form -> Display();
+	form->ShowModal();
+	delete form;
+
+	Display();
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI1402::reader1StackerButtonClick(TObject *Sender)
+{
+	TUI1402StackerForm* form = new TUI1402StackerForm(this);
+	form -> setHopper(Channel -> Hopper[HOPPER_R1]);
+	form -> Caption = "1402 Reader 1 Stacker";
+	form -> Display();
+	form->ShowModal();
+	delete form;
+
+	Display();
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TFI1402::reader0StackerButtonClick(TObject *Sender)
+{
+	TUI1402StackerForm* form = new TUI1402StackerForm(this);
+	form -> setHopper(Channel -> Hopper[HOPPER_R0]);
+	form -> Caption = "1402 Reader 0 Stacker";
+	form -> Display();
+	form->ShowModal();
+	delete form;
+
+	Display();
 }
 //---------------------------------------------------------------------------
 

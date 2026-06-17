@@ -50,8 +50,10 @@ T1403Printer::T1403Printer(int devicenum, T1410Channel *Channel) :
     BusyEntry = new TBusyDevice();
 
     ccfd = NULL;
-    ccline[0] = '\0';
-    SetCarriageDefault();                       //  Default CC tape
+	ccline[0] = '\0';
+
+	FormLength = 66;
+	SetCarriageDefault();                       //  Default CC tape
 
 	// FileName[0] = '\0';
     FileName = L"";
@@ -164,6 +166,24 @@ void T1403Printer::FileCaptureClose() {
 	}
 }
 
+void T1403Printer::setFormLength(int length) {
+
+	if (length > PRINTMAXFORM) {
+		return;
+	}
+
+	FormLength = length;
+	SetCarriageDefault();
+
+    DEBUG("UIPRINTER: Forms length is now %d",FormLength);
+}
+
+//  Method to set/reset the current form line (used by Clear button)
+
+void T1403Printer::setFormLine(int line) {
+	FormLine = line;
+}
+
 //  Now, for the I/O Device Interface.
 
 //  Select is called at the beginning of an IO operation.
@@ -251,7 +271,7 @@ void T1403Printer::DoOutput() {
 	//  we now print the character.  If we are in Move Mode and have the
 	//  alternate print unit (%21), we print a space, because we have already
 	//  stripped the WM.  (Not sure this is how it really worked, but the
-	//  Principles of Operation indicates that a L%21 prints a blank line).
+	//  Principles of Operation indicates that a M%21 prints a blank line).
 
 	if(Channel -> GetUnitNumber() == 0) {
 		DoOutputChar(ch_char);
@@ -469,13 +489,14 @@ void T1403Printer::SetCarriageDefault() {
 		CarriageTape[line] = 0;
 	}
 
-	FormLength = 66;
 	FormLine = 1;
-	CarriageTape[4] = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 512 | 1024;
-	//  Channesl      1   2   3   4    5    6    7    8     10     11
 
-	CarriageTape[61] = 256;     //  Channel 9
-	CarriageTape[63] = 2048;    //  Channel 12
+	CarriageTape[1] = 1;
+	CarriageTape[4] = 2 | 4 | 8 | 16 | 32 | 64 | 128 | 512 | 1024;
+	//  Channesl      2   3   4    5    6    7    8     10     11
+
+	CarriageTape[FormLength - 3] = 256;        //  Channel 9
+	CarriageTape[FormLength - 2] = 2048; 	   //  Channel 12
 }
 
 //  Main method for carriage tape - sets up carriage tape from a file

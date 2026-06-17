@@ -7,6 +7,7 @@
 #include <Vcl.Controls.hpp>
 #include <Vcl.Dialogs.hpp>
 #include <Vcl.StdCtrls.hpp>
+#include <Vcl.ExtCtrls.hpp>
 //---------------------------------------------------------------------------
 
 /* 
@@ -28,19 +29,19 @@
 */
 
 #define PRINTPOSITIONS  132
-#define PRINTMAXLINES   100
+#define PRINTMAXLINES   100000
 
 class TFI1403 : public TForm
 {
 __published:	// IDE-managed Components
     TMemo *Paper;
-    TBitBtn *CheckReset;
+	TBitBtn *CheckReset;
     TBitBtn *Start;
     TBitBtn *Stop;
     TBitBtn *Space;
     TBitBtn *CarriageRestore;
     TBitBtn *SingleCycle;
-    TLabel *LightPrintReady;
+	TLabel *LightPrintReady;
     TLabel *LightPrintCheck;
     TLabel *LightEndofForms;
     TBitBtn *CarriageStop;
@@ -50,8 +51,12 @@ __published:	// IDE-managed Components
     TButton *EnableFile;
     TButton *Button1;
     TButton *EnablePrinter;
-    TOpenDialog *FileCaptureDialog;
+	TOpenDialog *FileOpenDialog;
     TButton *CarriageTape;
+	TRadioGroup *FormsLengthRadioGroup;
+	TButton *printerClearButton;
+	TButton *printerSaveButton;
+	TSaveDialog *PrinterSaveDialog;
     void __fastcall StartClick(TObject *Sender);
     void __fastcall CheckResetClick(TObject *Sender);
     void __fastcall StopClick(TObject *Sender);
@@ -62,18 +67,23 @@ __published:	// IDE-managed Components
 
     void __fastcall EnableFileClick(TObject *Sender);
     void __fastcall CarriageTapeClick(TObject *Sender);
+	void __fastcall FormsLengthRadioGroupClick(TObject *Sender);
+	void __fastcall printerClearButtonClick(TObject *Sender);
+	void __fastcall printerSaveButtonClick(TObject *Sender);
 private:	// User declarations
 
     int PrintPosition;
     bool PrintData;
-    char PrintBuffer[PRINTPOSITIONS + 1];
-    int Line;
+	char PrintBuffer[PRINTPOSITIONS + 1];
+	int Line;
+
+	void setCarriageDefault();
 
 public:		// User declarations
     __fastcall TFI1403(TComponent* Owner);
     bool SendBCD(BCD c);
     bool EndofLine();
-    bool NextLine();
+	bool NextLine();
 
     T1403Printer *PrinterIODevice;
 

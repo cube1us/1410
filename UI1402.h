@@ -73,6 +73,9 @@ __published:	// IDE-managed Components
 	void __fastcall punch0StackerButtonClick(TObject *Sender);
 	void __fastcall testButtonClick(TObject *Sender);
 	void __fastcall middleStackerButtonClick(TObject *Sender);
+	void __fastcall punch4StackerButtonClick(TObject *Sender);
+	void __fastcall reader1StackerButtonClick(TObject *Sender);
+	void __fastcall reader0StackerButtonClick(TObject *Sender);
 private:	// User declarations
     int current_hopper;
 

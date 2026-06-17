@@ -78,8 +78,9 @@ bool THopper::Stack(TCard *card) {
 
 	for(cp = temp+79; cp >= temp && *cp == ' '; --cp) {
 	}
-	*++cp = '\r';
-	*++cp = '\n';
+
+	//  End the string after stripping blanks...
+
 	*++cp = '\0';
 
 	cardList -> Add(temp);
@@ -89,8 +90,15 @@ bool THopper::Stack(TCard *card) {
 	FI1402 -> Display();
 
 	if(fd == NULL) {
-        return(true);
-    }
+		return(true);
+	}
+
+	//  Remember the \0 we added before?  Overwrite that with \r\n, and
+    //  add a new \0/
+
+	*cp = '\r';
+	*++cp = '\n';
+	*++cp = '\0';
 
 	try {
 		fd -> WriteBuffer(temp,strlen(temp));

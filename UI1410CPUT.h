@@ -121,7 +121,9 @@ public:
 		BusyTime = time ? (time+1) : 0;
 	};
 	bool TestBusy() {
-		DEBUG("TBusyDevice: TestBusy, Busy time is %ld", BusyTime);
+		if(BusyTime == 0) {
+			DEBUG("TBusyDevice: TestBusy, Busy time is now 0.");
+        }
 		return(BusyTime != 0);
 	};
 

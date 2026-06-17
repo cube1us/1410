@@ -26,6 +26,12 @@ object UI1402StackerForm: TUI1402StackerForm
     Width = 75
     Height = 33
     Caption = 'Save...'
+    Font.Charset = ANSI_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -12
+    Font.Name = 'IBM 1410 1403'
+    Font.Style = []
+    ParentFont = False
     TabOrder = 1
     OnClick = stackerSaveButtonClick
   end
@@ -37,20 +43,21 @@ object UI1402StackerForm: TUI1402StackerForm
     Font.Charset = ANSI_CHARSET
     Font.Color = clWindowText
     Font.Height = -12
-    Font.Name = 'Segoe UI'
+    Font.Name = 'IBM 1410 1403'
     Font.Style = []
     Lines.Strings = (
       '')
     ParentFont = False
+    ScrollBars = ssBoth
     TabOrder = 2
   end
   object FileSaveDialog1: TFileSaveDialog
-    DefaultExtension = ',crd'
+    DefaultExtension = ',pch'
     FavoriteLinks = <>
     FileTypes = <
       item
         DisplayName = 'Card File'
-        FileMask = '*.crd'
+        FileMask = '*.pch;*.crd'
       end
       item
         DisplayName = 'All Files'

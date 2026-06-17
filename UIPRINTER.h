@@ -86,14 +86,17 @@ public:
 	void FileCaptureClose();                    //  Terminate file capture
 	bool FileCaptureSet(String filename);       //  Set capture file name
     bool FileCaptureOpen();                     //  Open capture filename
-    bool FileCapturePrint(char c);              //  Print a character to file
+	bool FileCapturePrint(char c);              //  Print a character to file
+
+	void setFormLength(int length);	//  Sets lines/page & carriage tape default
+    void setFormLine(int line);                 //  Set current line on page
 
 private:
 
-    bool CarriageSkip(int lines, int channel);
-    bool GetCarriageLine();
+	bool CarriageSkip(int lines, int channel);
+	bool GetCarriageLine();
 	void ParseCarriageLine(char *line, char **elements);
-    int CarriageTapeError(int rc);              //  Cleans up after tape errors
+	int CarriageTapeError(int rc);              //  Cleans up after tape errors
 
 };
 
