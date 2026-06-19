@@ -32,7 +32,7 @@ __published:	// IDE-managed Components
 	TMenuItem *File1;
 	TMenuItem *Load1;
 	TMenuItem *Dump1;
-	TOpenDialog *LoadCoreDialog;
+	TOpenDialog *OpenFileDialog;
 	TSaveDialog *DumpCoreDialog;
 	TMenuItem *ClearCore1;
 	TMenuItem *S1;
@@ -41,6 +41,7 @@ __published:	// IDE-managed Components
 	TMenuItem *N60K;
 	TMenuItem *N80K;
 	TMenuItem *N100K;
+	TMenuItem *InitFile;
 	void __fastcall Load1Click(TObject *Sender);
 	void __fastcall Dump1Click(TObject *Sender);
 	void __fastcall ClearCore1Click(TObject *Sender);
@@ -49,8 +50,10 @@ __published:	// IDE-managed Components
 	void __fastcall N60KClick(TObject *Sender);
 	void __fastcall N80KClick(TObject *Sender);
 	void __fastcall N100KClick(TObject *Sender);
+	void __fastcall InitFileClick(TObject *Sender);
 private:	// User declarations
-    void SetCoreSize(int i);
+	void SetCoreSize(int i);
+	void ProcessInitFile(String fileName);
 public:		// User declarations
 	__fastcall TFI14101(TComponent* Owner);
 };

@@ -527,6 +527,8 @@ class T1410Channel;
 #define CYCLE_I 6
 #define CYCLE_X 7
 
+#define DEFAULT_CORE_SIZE 40000
+
 class T1410CPU {
 
 private:
@@ -535,7 +537,7 @@ private:
 
 public:
 
-	long int coresize = 40000;              // Actual/current size of memory
+	long int coresize = DEFAULT_CORE_SIZE;  // Actual/current size of memory
 
 	//	Wiring list
 
@@ -721,7 +723,7 @@ public:
     bool StorageWrapCheck(int mod);    //  Call to check for storage wrap
                                         //  Mod should be 1 or -1.
 
-	void LoadCore(String file);	//	Loads core from a file
+	void LoadCore(String file,bool suppressMsg);	//	Loads core from a file
 	void DumpCore(String file);	//	Dumps core to a file
     void ClearCore();           //  Clears core
 

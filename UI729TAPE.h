@@ -67,7 +67,7 @@ public:		// User declarations
 
     __fastcall TFI729(TComponent* Owner);
     void SetTAU(TTapeTAU *TAU,int channel);
-    void Display();
+	void Display();
 };
 //---------------------------------------------------------------------------
 extern PACKAGE TFI729 *FI729;

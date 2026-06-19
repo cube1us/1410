@@ -1653,7 +1653,7 @@ void T1410CPU::ClearCore()
 
 //	Method to load core from a file
 
-void T1410CPU::LoadCore(String filename)
+void T1410CPU::LoadCore(String filename, bool suppressMsg)
 {
 	// FILE *fd;
 	TFileStream *fd;
@@ -1760,7 +1760,9 @@ void T1410CPU::LoadCore(String filename)
 	// fclose(fd);
 	delete fd;
 	fd = NULL;
-	Application -> MessageBox(L"Core Loaded!",L"Core Loaded",MB_OK);
+	if(!suppressMsg) {
+		Application -> MessageBox(L"Core Loaded!",L"Core Loaded",MB_OK);
+	}
 }
 
 void T1410CPU::DumpCore(String filename)
