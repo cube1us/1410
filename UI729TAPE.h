@@ -7,6 +7,7 @@
 #include <Vcl.Controls.hpp>
 #include <Vcl.Dialogs.hpp>
 #include <Vcl.StdCtrls.hpp>
+#include <Vcl.ExtCtrls.hpp>
 //---------------------------------------------------------------------------
 
 /* 
@@ -26,6 +27,11 @@
  *  (file COPYING.txt) along with this program.  
  *  If not, see <https://www.gnu.org/licenses/>.
 */
+
+#define DRIVE_LIGHT_READ_COLOR  0x00FFFFFF
+#define DRIVE_LIGHT_WRITE_COLOR 0x000000FF
+#define DRIVE_LIGHT_OFF_COLOR   0x00A0A0A0
+
 
 class TFI729 : public TForm
 {
@@ -48,6 +54,29 @@ __published:	// IDE-managed Components
     TOpenDialog *FileMountDialog;
     TLabel *Filename;
     TLabel *RecordNum;
+	TShape *DriveLight10;
+	TShape *DriveLight11;
+	TShape *DriveLight12;
+	TShape *DriveLight13;
+	TShape *DriveLight14;
+	TShape *DriveLight16;
+	TShape *DriveLight15;
+	TShape *DriveLight17;
+	TShape *DriveLight18;
+	TShape *DriveLight19;
+	TShape *DriveLight20;
+	TShape *DriveLight21;
+	TShape *DriveLight22;
+	TShape *DriveLight23;
+	TShape *DriveLight24;
+	TShape *DriveLight26;
+	TShape *DriveLight25;
+	TShape *DriveLight27;
+	TShape *DriveLight28;
+	TShape *DriveLight29;
+	TLabel *LabelDriveLightNumbers;
+	TLabel *LabelDriveLightsCh1;
+	TLabel *LabelDriveLightsCh2;
     void __fastcall UnitDialClick(TObject *Sender, TUDBtnType Button);
     void __fastcall LoadRewindClick(TObject *Sender);
     void __fastcall StartClick(TObject *Sender);
@@ -61,13 +90,17 @@ private:	// User declarations
     int current_channel;
     int current_unit;
     TTapeTAU *TAU[MAXCHANNEL];
-    TTapeUnit *TapeUnit;
+	TTapeUnit *TapeUnit;
+	TShape *Ch1Lights[10], *Ch2Lights[10];
+	int LastCh1Light, LastCh2Light;
 
 public:		// User declarations
 
     __fastcall TFI729(TComponent* Owner);
     void SetTAU(TTapeTAU *TAU,int channel);
 	void Display();
+	void ResetDriveLight(int channel);
+    void SetDriveLight(int channel, int drive, bool writing);
 };
 //---------------------------------------------------------------------------
 extern PACKAGE TFI729 *FI729;

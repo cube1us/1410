@@ -46,14 +46,16 @@ protected:
     int tape_read_char;                             //  Before checking status
 
     long chars_transferred;                         //  Storage characters
-    char *tape_parity_table;
+	char *tape_parity_table;
+
+    int channelNumber;                              //  For display of lights
 
 
 public:
 
     //  Implement the I/O device interface standard
 
-    TTapeTAU(int devicenum, T1410Channel *Channel);
+    TTapeTAU(int devicenum, T1410Channel *Channel, int channelNumber);
     virtual int Select();
     virtual void DoOutput();
     virtual void DoInput();
@@ -69,7 +71,8 @@ private:
     //  Internal methods.
 
     bool DoOutputWrite(char c);
-    int DoInputRead();
+	int DoInputRead();
+    void SetDriveLight(bool writing);
 };
 
 

@@ -47,7 +47,7 @@
 
 #define TAUDEBUG 1
 
-TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel) :
+TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel, int channelNumber) :
     T1410IODevice(devicenum,Channel) {
 
     static char parity_table[128] = {
@@ -73,6 +73,7 @@ TTapeTAU::TTapeTAU(int devicenum,T1410Channel *Channel) :
 	Channel -> AddIODevice(this,BCD(BCD::BCDConvert('B')).To6Bit());
 
 	minimumOverlap = 25;        // Minimum overlap cycles at start
+    this -> channelNumber = channelNumber;
 }
 
 //  Select.  If some other unit is selected, it gets deslected.
@@ -84,15 +85,15 @@ int TTapeTAU::Select() {
 
     if(TapeUnit != NULL) {
         TapeUnit -> Select(false);
-        TapeUnit = NULL;
+		TapeUnit = NULL;
     }
 
     //  Find the tape unit.  Give up if none there.  Otherwise, select it.
 
-    u = Channel -> GetUnitNumber();
+	u = Channel -> GetUnitNumber();
     if((TapeUnit = GetUnit(u)) == NULL) {
         return(tapestatus = IOCHNOTREADY);
-    }
+	}
     TapeUnit -> Select(true);
 
     //  If the unit isn't ready, say so
@@ -166,8 +167,9 @@ void TTapeTAU::DoOutput() {
         tape_char == (BCD_WS & 0x3f)) ) {
         if(!DoOutputWrite(BCD_WS)) {
             tapestatus |= IOCHCONDITION;
-            Channel -> ExtEndofTransfer = true;
-            return;
+			Channel -> ExtEndofTransfer = true;
+			SetDriveLight(true);
+			return;
         }
     }
 
@@ -183,7 +185,8 @@ void TTapeTAU::DoOutput() {
 
     if(!DoOutputWrite(tape_char)) {
         tapestatus |= IOCHCONDITION;
-        Channel -> ExtEndofTransfer = true;
+		Channel -> ExtEndofTransfer = true;
+		SetDriveLight(true);
         return;
     }
 
@@ -201,16 +204,16 @@ void TTapeTAU::DoInput() {
     BCD b;
 
     if(TapeUnit == NULL) {
-        tapestatus |= IOCHNOTREADY;
-        Channel -> ExtEndofTransfer = true;
-        return;
-    }
+		tapestatus |= IOCHNOTREADY;
+		Channel -> ExtEndofTransfer = true;
+		return;
+	}
 
-    //  Get a character from the tape unit.  If an interesting status, just
-    //  return.  The utility method will have already set the right status.
-    //  (That is why the utility method exists!)
+	//  Get a character from the tape unit.  If an interesting status, just
+	//  return.  The utility method will have already set the right status.
+	//  (That is why the utility method exists!)
 
-    tape_read_char = DoInputRead();
+	tape_read_char = DoInputRead();
     if(tape_read_char < 0) {
         return;
     }
@@ -266,7 +269,7 @@ void TTapeTAU::DoInput() {
 
     //  Finally, tell the channel we have something to eat.
 
-    Channel -> ChannelStrobe(b);
+	Channel -> ChannelStrobe(b);
 }
 
 //  Method for unit control.  Mostly, just passes it off to the tape unit.
@@ -351,7 +354,8 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
         break;
     }
 
-    FI729 -> Display();
+	SetDriveLight(false);
+	FI729 -> Display();
 
     //  Possibly set up for overlapped operation.  This only affects WTM
 
@@ -372,13 +376,13 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
 
 bool TTapeTAU::DoOutputWrite(char c) {
 
-    int wanted_parity;
+	int wanted_parity;
 
     if(TapeUnit == NULL) {
         tapestatus |= IOCHNOTREADY;
         Channel -> ExtEndofTransfer = true;
         return(false);
-    }
+	}
 
     c &= 0x3f;                                  //  Bye bye WM & Check Bit.
 
@@ -450,7 +454,7 @@ int TTapeTAU::DoInputRead() {
 
 int TTapeTAU::StatusSample() {
     if(TapeUnit != NULL) {
-        FI729 -> Display();
+		FI729 -> Display();
     }
 
     if(Channel -> ChWrite -> State()) {
@@ -464,7 +468,11 @@ int TTapeTAU::StatusSample() {
 #endif
 			TapeUnit -> WriteIRG();
 		}
+		SetDriveLight(true);     // Write color
 	}
+	else {
+		SetDriveLight(false);    // Read color
+    }
 
 	if(TapeUnit != NULL &&
 	   ((tapestatus & IOCHCONDITION) || TapeUnit -> TapeIndicate()) ) {
@@ -483,4 +491,11 @@ int TTapeTAU::StatusSample() {
 		CPU -> I_AR -> getValue(), Channel -> GetStatus(), tapestatus);
 #endif
 	return(Channel -> GetStatus() | tapestatus);
+}
+
+void TTapeTAU::SetDriveLight(bool writing) {
+	int u;
+
+	u = Channel ->GetUnitNumber();
+	FI729 -> SetDriveLight(channelNumber,Channel -> GetUnitNumber(),writing);
 }
