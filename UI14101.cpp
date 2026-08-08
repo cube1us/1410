@@ -163,6 +163,11 @@ void TFI14101::ProcessInitFile(String fileName) {
 			line = reader -> ReadLine().c_str();
 			DEBUG("TFI14101: ProcessInitFile: Line: %ls",line);
 
+			// if(line[0] == L'#' || line[0] == L';') {
+				//  Comment line.
+			// 	continue;
+			// }
+
 			tokens = new TStringList();
 			tokens -> Delimiter = L' ';
 			tokens -> StrictDelimiter = false;
@@ -238,7 +243,7 @@ void TFI14101::ProcessInitFile(String fileName) {
 				}
 				channel = unit.SubString(1,1);
 				if(unit.Length() == 2 && (channel == "1" || channel == "2")) {
-					Ch = CPU ->Channel[ channel == "1" ? 0 : 1];
+					Ch = CPU ->Channel[ channel == "1" ? CHANNEL1 : CHANNEL2];
 					tapeUnitNumber = unit.SubString(2,1).ToIntDef(-1);
 					if (tapeUnitNumber < 0 || tapeUnitNumber > 9) {
 						DEBUG("        Invalid tape unit in ATTACH: %ls",
@@ -249,6 +254,8 @@ void TFI14101::ProcessInitFile(String fileName) {
 							(TTapeTAU*)(Ch -> GetIODevice(TAPE_IO_DEVICE));
 						TapeUnit = TapeTAU -> GetUnit(tapeUnitNumber);
 						DEBUG("        Mounting file on unit %ls", unit.c_str());
+                        TapeUnit ->	Reset();
+						TapeUnit -> Unload();   // Return False OK here.
 						TapeUnit -> Mount(commandFileName);
 						TapeUnit -> LoadRewind();
 						TapeUnit -> Start();
@@ -257,8 +264,11 @@ void TFI14101::ProcessInitFile(String fileName) {
 				}
 				else if (unit.Length() == 3 && unit.SubString(3,1) == "1") {
 					if(unit == "RD1") {
+						Ch = CPU -> Channel[CHANNEL1];
 						Reader = (TCardReader*)
 							(Ch -> GetIODevice(READER_IO_DEVICE));
+						Reader -> DoStop();
+                        Reader -> CloseFile();
 						Reader -> LoadFile(commandFileName);
 						Reader -> SetEOF();
 						Reader -> DoStart();
