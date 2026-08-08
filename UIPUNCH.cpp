@@ -29,7 +29,9 @@
 #include "UIHOPPER.h"
 #include "UI1410CHANNEL.h"
 #include "UI1410INST.h"
+#include "UIREADER.h"
 #include "UIPUNCH.h"
+#include "UI1402.h"
 
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
@@ -44,13 +46,16 @@ TPunch::TPunch(int devicenum, T1410Channel *Channel) :
     BusyEntry = new TBusyDevice();
     PunchBuffer = new TCard();
     Ready = false;
-    column = 1;
+	column = 1;
+	DoStart();
+	FI1402 -> LightPunchReady -> Font -> Color = clGreen;
+
 }
 
 //  User interface methods
 
 bool TPunch::DoStart() {
-    Ready = true;
+	Ready = true;
     return(true);
 }
 
