@@ -46,7 +46,7 @@ __fastcall TFI729::TFI729(TComponent* Owner)
 {
     int i;
 
-	Height = 210;
+	Height = 265;
 	Width = 500;
 	Left = 930;
     Top = 523;
@@ -59,8 +59,34 @@ __fastcall TFI729::TFI729(TComponent* Owner)
 
     for(i=0; i < MAXCHANNEL; ++i) {
         TAU[i] = NULL;
-    }
+	}
 
+	//  Set up an array of pointers to the drive light labels
+
+	Ch1Lights[0] = DriveLight10;
+	Ch1Lights[1] = DriveLight11;
+	Ch1Lights[2] = DriveLight12;
+	Ch1Lights[3] = DriveLight13;
+	Ch1Lights[4] = DriveLight14;
+	Ch1Lights[5] = DriveLight15;
+	Ch1Lights[6] = DriveLight16;
+	Ch1Lights[7] = DriveLight17;
+	Ch1Lights[8] = DriveLight19;
+	Ch1Lights[9] = DriveLight19;
+
+	Ch2Lights[0] = DriveLight20;
+	Ch2Lights[1] = DriveLight21;
+	Ch2Lights[2] = DriveLight22;
+	Ch2Lights[3] = DriveLight23;
+	Ch2Lights[4] = DriveLight24;
+	Ch2Lights[5] = DriveLight25;
+	Ch2Lights[6] = DriveLight26;
+	Ch2Lights[7] = DriveLight27;
+	Ch2Lights[8] = DriveLight28;
+	Ch2Lights[9] = DriveLight29;
+
+	LastCh1Light = 0;
+	LastCh2Light = 0;
 }
 //---------------------------------------------------------------------------
 void __fastcall TFI729::UnitDialClick(TObject *Sender, TUDBtnType Button)
@@ -208,6 +234,43 @@ void TFI729::SetTAU(TTapeTAU *T, int ch)
 {
     assert(ch >= 0 && ch < MAXCHANNEL);
     TAU[ch] = T;
+}
+
+//  Method to turn off the last light set
+
+void TFI729::ResetDriveLight(int channel) {
+
+	if(channel == CHANNEL1) {
+		Ch1Lights[LastCh1Light] -> Brush -> Color =
+			(TColor) DRIVE_LIGHT_OFF_COLOR;
+	}
+	else if(channel == CHANNEL2) {
+		Ch2Lights[LastCh2Light] -> Brush -> Color =
+			(TColor) DRIVE_LIGHT_OFF_COLOR;
+	}
+}
+
+//  Method to set a light, and remember which light got set
+
+void TFI729::SetDriveLight(int channel, int drive, bool writing) {
+	ResetDriveLight(channel);
+
+	if(channel < CHANNEL1 || channel > CHANNEL2 || drive < 0 || drive > 9) {
+		DEBUG("TFI729::SetDriveLight: Invalid channel %d or drive %d",
+			channel, drive);
+		return;
+	}
+
+	if(channel == CHANNEL1) {
+		Ch1Lights[drive] -> Brush -> Color =
+			(TColor)(writing ? DRIVE_LIGHT_WRITE_COLOR:DRIVE_LIGHT_READ_COLOR);
+		LastCh1Light = drive;
+	}
+	else if(channel == CHANNEL2) {
+		Ch2Lights[drive] -> Brush -> Color =
+			(TColor)(writing ? DRIVE_LIGHT_WRITE_COLOR:DRIVE_LIGHT_READ_COLOR);
+		LastCh2Light = drive;
+	}
 }
 
 void __fastcall TFI729::MountClick(TObject *Sender)
