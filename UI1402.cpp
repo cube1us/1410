@@ -49,7 +49,7 @@ __fastcall TFI1402::TFI1402(TComponent* Owner)
     Height = 220;
 	// WindowState = wsMinimized;
     current_hopper = 0;
-    Channel = NULL;
+	Channel = NULL;
 }
 //---------------------------------------------------------------------------
 
