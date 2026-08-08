@@ -38,6 +38,7 @@ __fastcall TF1415L::TF1415L(TComponent* Owner)
     Height = 395;
 
 	// WindowState = wsMinimized;
+
 }
 //---------------------------------------------------------------------------
 
