@@ -1411,11 +1411,13 @@ T1410CPU::T1410CPU()
         new TPunch(PUNCH_IO_DEVICE, CPU -> Channel[CHANNEL1]);
     FI1402 -> Channel = CPU -> Channel[CHANNEL1];
 
-    FI729 -> SetTAU(new TTapeTAU(TAPE_IO_DEVICE,CPU -> Channel[CHANNEL1]),
-        CHANNEL1);
-    if(MAXCHANNEL > 1) {
-        FI729 -> SetTAU(new TTapeTAU(TAPE_IO_DEVICE,CPU -> Channel[CHANNEL2]),
-        CHANNEL2);
+	FI729 -> SetTAU(
+			new TTapeTAU(TAPE_IO_DEVICE,CPU -> Channel[CHANNEL1], CHANNEL1),
+			CHANNEL1);
+	if(MAXCHANNEL > 1) {
+		FI729 -> SetTAU(
+			new TTapeTAU(TAPE_IO_DEVICE,CPU -> Channel[CHANNEL2], CHANNEL2),
+			CHANNEL2);
     }
     FI729 -> Display();
 
@@ -1488,7 +1490,7 @@ void T1410CPU::Cycle()
 
     case CYCLE_E:
     case CYCLE_F:
-        //  E/F Cycle register advance handled in channel code.
+		//  E/F Cycle register advance handled in channel code.
         break;
 
     default:
@@ -1522,7 +1524,10 @@ void T1410CPU::Readout()
 
     if(i >= CPU -> coresize) {
         AddressCheck ->
-        	SetStop("Address Check: STAR value > storage size");
+			SetStop("Address Check: STAR value > storage size.");
+		DEBUG("Address Check: STAR value of %ld > storage size of %ld",
+			i, CPU -> coresize);
+
         B_Reg -> Set(0);
         return;
     }
@@ -1548,16 +1553,18 @@ void T1410CPU::Store(BCD bcd)
 
     if(i < 0) {
         AddressCheck ->
-        	SetStop("Address Check: STAR value not valid during store");
+			SetStop("Address Check: STAR value not valid during store");
         AddressExitCheck ->
         	SetStop("Address Exit Check: STAR value not valid during store");
         return;
     }
 
     if(i >= CPU -> coresize) {
-        AddressCheck ->
-        	SetStop("Address Check: Star value > size of storage during store");
-        return;
+		AddressCheck ->
+			SetStop("Address Check: STAR value > size of storage during store");
+		DEBUG("Address Check: STAR value of %d > size of storage "
+				"%d during store", i, CPU -> coresize);
+		return;
     }
 
     if(!bcd.CheckParity()) {
