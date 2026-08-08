@@ -363,6 +363,11 @@ void TFI1415IO::SendBCDTo1415(BCD bcd)
 	c = (state == CONSOLE_DISPLAY && bcd.ToAscii() == ' ') ?
 			'c' : bcd.ToAscii();
 
+	//  Slow down display mode so operator and use margin release
+	if(state == CONSOLE_DISPLAY) {
+        Sleep(50);
+    }
+
 	I1415IO -> Lines -> Strings[last] =
 		I1415IO -> Lines -> Strings[last] + static_cast<wchar_t>(c);
 
