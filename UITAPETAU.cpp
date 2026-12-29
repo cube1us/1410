@@ -317,7 +317,7 @@ void TTapeTAU::DoUnitControl(BCD opmod) {
         break;
 
     case UNIT_REWIND_UNLOAD:
-		if(!TapeUnit -> Unload()) {
+		if(!TapeUnit -> RewindUnload()) {
             tapestatus |= IOCHNOTREADY;
         }
         break;
