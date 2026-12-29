@@ -98,10 +98,8 @@ bool TTapeUnit::LoadRewind() {
         return(false);
     }
 
-    if(modified && write_irg) {                     //  Write a closing 0 + IRG
-        assert(fd != NULL);
-        Write(0);
-        modified = false;
+    if(!FinishRecord()) {
+        return(false);
     }
 
     if(fd != NULL) {                                //  If loaded, just rewind
@@ -159,6 +157,10 @@ bool TTapeUnit::LoadRewind() {
 bool TTapeUnit::Unload() {
 
     if(ready || !loaded) {                          //  If ready, ignore.
+        return(false);
+    }
+
+    if(!FinishRecord()) {
         return(false);
     }
 
@@ -257,11 +259,8 @@ bool TTapeUnit::Rewind() {
 
     assert(fd != NULL);
 
-    if(modified && write_irg) {                           //  Mark end of record
-        if(!Write(0)) {
-            return(false);
-        }
-        write_irg = modified = false;
+    if(!FinishRecord()) {
+        return(false);
     }
 
 	try {
@@ -438,8 +437,27 @@ bool TTapeUnit::Backspace() {
 
 bool TTapeUnit::Write(int c) {
 
-	if(!loaded || !ready || !selected || fd == NULL) {
+	if(!ready || !selected) {
 		DEBUG("TTapeUnit::Write: Unit %d not ready or selected",unit);
+		return(false);
+	}
+
+	return(WriteChar(c));
+}
+
+//  Reset takes the unit out of ready before the operator can rewind or
+//  unload it.  Finish the last record even if the TAU has deselected us.
+
+bool TTapeUnit::FinishRecord() {
+	if(modified && write_irg) {
+		return(WriteChar(0));
+	}
+	return(true);
+}
+
+bool TTapeUnit::WriteChar(int c) {
+
+	if(!loaded || fd == NULL) {
 		return(false);
 	}
 

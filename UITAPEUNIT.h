@@ -68,6 +68,8 @@ protected:
 private:
 
 	int ReadNextChar();                             //  Factored I/O call
+    bool WriteChar(int c);                          //  Write a character to the tape image
+    bool FinishRecord();                            //  Write a pending closing IRG
     void ResetFile();                               //  Close file, reset flags
 
 public:
